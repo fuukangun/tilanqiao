@@ -1,5 +1,8 @@
 # 提篮桥
 
+[![Android](https://github.com/fuukangun/tilanqiao/actions/workflows/android.yml/badge.svg)](https://github.com/fuukangun/tilanqiao/actions/workflows/android.yml)
+[![Release](https://img.shields.io/github/v/release/fuukangun/tilanqiao)](https://github.com/fuukangun/tilanqiao/releases/latest)
+
 > 别做假账骗自己。
 
 一个**纯本地、不联网**的安卓记账 App。用 Flutter 写，数据只存在你自己的手机上。
@@ -7,6 +10,14 @@
 名字来自上海提篮桥——「会计的尽头是提篮桥」的那个提篮桥。图标是一扇铁窗，窗棂恰好构成一个 `¥`。
 
 <img src="docs/app-icon-1024.png" width="120" alt="提篮桥图标">
+
+## 下载
+
+到 [Releases](https://github.com/fuukangun/tilanqiao/releases/latest) 下最新的 `tilanqiao-v*.apk`，传到手机安装（需允许「安装未知来源应用」）。
+
+Android 7.0（API 24）及以上，约 52 MB，**debug 签名**，仅供个人自用安装。
+
+不想下 APK 的话，这个仓库可以自己构建——见下面的快速开始，或者直接看 [Actions](https://github.com/fuukangun/tilanqiao/actions/workflows/android.yml) 里每次提交产出的构建产物。
 
 ## 特点
 
@@ -39,6 +50,8 @@ flutter build apk --release
 ```
 
 产物在 `build/app/outputs/flutter-apk/app-release.apk`（约 54 MB）。
+
+也可以在 GitHub 上构建：`.github/workflows/android.yml` 会在每次推 `main` 或提 PR 时跑 `analyze` + `test` + `build`，产物作为 artifact 保留 14 天；**打 `v*` 标签时会自动把 APK 挂到对应的 Release 上**，不用本地出包。
 
 <details>
 <summary>本机为什么用隔离工具链</summary>

@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
-/// P18 日期时间选择器：底部弹层，日期与时间双滚轮 + 「今天」快捷。
+/// P18 日期时间选择器：底部弹层，日期与时间双滚轮。
+///
+/// 不允许选未来时间——记账记的是已经发生的事。
+/// 上限按所选日期走：选今天才卡到此刻，选更早的日期则时间不限。
 Future<DateTime?> showDateTimeSheet(
   BuildContext context, {
   required DateTime initial,
@@ -40,11 +43,65 @@ class _DateTimeSheet extends StatefulWidget {
 }
 
 class _DateTimeSheetState extends State<_DateTimeSheet> {
-  late DateTime _value = widget.initial;
+  /// CupertinoDatePicker 断言 initialDateTime 不得晚于 maximumDate，
+  /// 导入的备份里可能带未来时间的记录，进弹层前先夹到此刻。
+  ///
+  /// 注意必须在 initState 里算好：写成 `late ... = _clamp(...)` 的话是惰性求值，
+  /// 会在 build 里首次访问时才执行，那时拿到的 now 比 build 里的 maximumDate 还晚，
+  /// 断言直接炸。
+  late DateTime _value;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = _clamp(widget.initial);
+  }
+
+  static DateTime _clamp(DateTime value) {
+    final now = DateTime.now();
+    return value.isAfter(now) ? now : value;
+  }
+
+  bool get _isToday {
+    final now = DateTime.now();
+    return _value.year == now.year &&
+        _value.month == now.month &&
+        _value.day == now.day;
+  }
+
+  /// 时间滚轮的上限依赖所选日期，日期一变就得让它重建，否则上限不会跟着变。
+  String get _dateKey => 'time-${_value.year}-${_value.month}-${_value.day}';
+
+  void _onDateChanged(DateTime picked) {
+    final now = DateTime.now();
+    var next = DateTime(
+      picked.year,
+      picked.month,
+      picked.day,
+      _value.hour,
+      _value.minute,
+    );
+    // 从过去的日期切回今天时，原来的时分可能已经超过此刻
+    if (next.isAfter(now)) next = now;
+    setState(() => _value = next);
+  }
+
+  void _onTimeChanged(DateTime picked) {
+    setState(() {
+      _value = DateTime(
+        _value.year,
+        _value.month,
+        _value.day,
+        picked.hour,
+        picked.minute,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final now = DateTime.now();
 
     return Container(
       decoration: BoxDecoration(
@@ -59,17 +116,7 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SheetHandle(),
-            SheetHeader(
-              title: widget.title,
-              trailing: TextButton(
-                onPressed: () => setState(() => _value = DateTime.now()),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 30),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-                child: const Text('今天'),
-              ),
-            ),
+            SheetHeader(title: widget.title),
             SizedBox(
               height: 180,
               child: CupertinoTheme(
@@ -89,38 +136,21 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
                         mode: CupertinoDatePickerMode.date,
                         initialDateTime: _value,
                         minimumDate: DateTime(2000),
-                        maximumDate: DateTime(2100, 12, 31),
-                        onDateTimeChanged: (picked) {
-                          setState(() {
-                            _value = DateTime(
-                              picked.year,
-                              picked.month,
-                              picked.day,
-                              _value.hour,
-                              _value.minute,
-                            );
-                          });
-                        },
+                        maximumDate: now,
+                        onDateTimeChanged: _onDateChanged,
                       ),
                     ),
                     if (!widget.dateOnly)
                       Expanded(
                         flex: 2,
                         child: CupertinoDatePicker(
+                          key: ValueKey(_dateKey),
                           mode: CupertinoDatePickerMode.time,
                           initialDateTime: _value,
+                          // 选今天才限制到此刻；选更早的日期时全天都合法
+                          maximumDate: _isToday ? now : null,
                           use24hFormat: true,
-                          onDateTimeChanged: (picked) {
-                            setState(() {
-                              _value = DateTime(
-                                _value.year,
-                                _value.month,
-                                _value.day,
-                                picked.hour,
-                                picked.minute,
-                              );
-                            });
-                          },
+                          onDateTimeChanged: _onTimeChanged,
                         ),
                       ),
                   ],
@@ -140,7 +170,8 @@ class _DateTimeSheetState extends State<_DateTimeSheet> {
                 Expanded(
                   flex: 2,
                   child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(_value),
+                    onPressed: () =>
+                        Navigator.of(context).pop(_clamp(_value)),
                     child: const Text('确定'),
                   ),
                 ),
