@@ -13,6 +13,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# 打标签时要往 Release 传 APK，默认的 GITHUB_TOKEN 只有只读权限，
+# 不显式申请的话 gh release upload 会 403: Resource not accessible by integration
+permissions:
+  contents: write
+
 jobs:
   build:
     name: 构建 release APK
