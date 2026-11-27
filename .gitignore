@@ -1,0 +1,52 @@
+# 提篮桥 · 仓库只保留源码与文档
+# 原则：能由 `flutter pub get` / `flutter build` 重新生成的东西一律不进版本库。
+# 进库的只有：lib/ test/ android/（构建配置） assets/ docs/ 与根目录工程文件。
+
+# ---------- Dart / Flutter ----------
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+
+# ---------- Android ----------
+android/.gradle/
+android/.cxx/
+android/app/.cxx/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# ---------- IDE ----------
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---------- 系统 ----------
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ---------- 日志与临时文件 ----------
+*.log
+*.tmp
+*.bak
+
+# ---------- 工具工作区 ----------
+# .workbuddy*/ 是 AI 协作时的工作记忆（每日决策流水），
+# 既不是源码也不是交付文档，默认不入库。
+# 想把设计决策一起留档的话，删掉下面两行即可。
+.workbuddy/
+.workbuddy-ai/

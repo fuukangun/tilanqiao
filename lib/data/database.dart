@@ -1,0 +1,348 @@
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../core/constants.dart';
+import '../core/formatters.dart';
+import 'models.dart';
+
+/// 数据库变更通知器。
+///
+/// 任何写操作完成后调用 [bump]，订阅方（Riverpod Provider）据此重新查询，
+/// 避免出现「改了数据但页面没刷新」的问题。
+class DbChangeNotifier extends ChangeNotifier {
+  void bump() => notifyListeners();
+}
+
+class AppDatabase {
+  AppDatabase._();
+  static final AppDatabase instance = AppDatabase._();
+
+  final DbChangeNotifier changes = DbChangeNotifier();
+
+  Database? _database;
+  Database get db => _database!;
+
+  Future<void> init() async {
+    if (_database != null) return;
+    final dir = await getApplicationDocumentsDirectory();
+    final path = p.join(dir.path, 'tilanqiao.db');
+    _database = await openDatabase(
+      path,
+      version: 1,
+      onCreate: _onCreate,
+      onOpen: (database) async {
+        await database.execute('PRAGMA foreign_keys = ON');
+      },
+    );
+    await _seedPresets();
+  }
+
+  Future<void> _onCreate(Database database, int version) async {
+    await database.execute('''
+      CREATE TABLE transactions (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL,
+        amount_cents INTEGER NOT NULL,
+        category_id TEXT NOT NULL,
+        note TEXT,
+        occurred_at TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE categories (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL,
+        icon TEXT NOT NULL,
+        color TEXT NOT NULL,
+        sort_order INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+    await database.execute(
+        'CREATE INDEX idx_transactions_occurred ON transactions(occurred_at)');
+    await database.execute(
+        'CREATE INDEX idx_transactions_category ON transactions(category_id)');
+    await database
+        .execute('CREATE INDEX idx_transactions_type ON transactions(type)');
+    await database.execute(
+        'CREATE INDEX idx_transactions_deleted ON transactions(deleted_at)');
+  }
+
+  Future<void> _seedPresets() async {
+    final now = nowIso();
+    for (final c in presetCategories) {
+      await db.insert(
+        'categories',
+        {
+          'id': c['id'],
+          'name': c['name'],
+          'type': c['type'],
+          'icon': c['icon'],
+          'color': c['color'],
+          'sort_order': c['sortOrder'],
+          'created_at': now,
+          'updated_at': now,
+          'deleted_at': null,
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+    await _retireRemovedPresets(now);
+    await setMeta('schema_version', '1');
+  }
+
+  /// 下线的预设分类（教育 / 人情 / 旅行）：未被流水引用时软删除，
+  /// 已有流水引用则保留，避免历史数据出现「已删除分类」。
+  Future<void> _retireRemovedPresets(String now) async {
+    for (final id in retiredPresetCategoryIds) {
+      await db.rawUpdate(
+        'UPDATE categories SET deleted_at = ?, updated_at = ? '
+        'WHERE id = ? AND deleted_at IS NULL '
+        'AND NOT EXISTS (SELECT 1 FROM transactions '
+        'WHERE category_id = categories.id AND deleted_at IS NULL)',
+        [now, now, id],
+      );
+    }
+  }
+
+  Map<String, dynamic> _transactionMap(TransactionRecord t) => {
+        'id': t.id,
+        'type': t.type,
+        'amount_cents': t.amountCents,
+        'category_id': t.categoryId,
+        'note': t.note,
+        'occurred_at': t.occurredAt,
+        'created_at': t.createdAt,
+        'updated_at': t.updatedAt,
+        'deleted_at': t.deletedAt,
+      };
+
+  Map<String, dynamic> _categoryMap(CategoryRecord c) => {
+        'id': c.id,
+        'name': c.name,
+        'type': c.type,
+        'icon': c.icon,
+        'color': c.color,
+        'sort_order': c.sortOrder,
+        'created_at': c.createdAt,
+        'updated_at': c.updatedAt,
+        'deleted_at': c.deletedAt,
+      };
+
+  /// 使用 SQLite 的 datetime() 归一化带时区偏移的 ISO 字符串，
+  /// 保证跨时区导入的数据也能正确排序与比较。
+  Future<List<TransactionRecord>> queryTransactions({
+    String? type,
+    List<String>? categoryIds,
+    String? fromIso,
+    String? toIso,
+    String? keyword,
+    bool includeDeleted = false,
+  }) async {
+    final where = <String>[];
+    final args = <dynamic>[];
+
+    if (!includeDeleted) where.add('deleted_at IS NULL');
+    if (type != null && type.isNotEmpty) {
+      where.add('type = ?');
+      args.add(type);
+    }
+    if (categoryIds != null && categoryIds.isNotEmpty) {
+      where.add(
+          'category_id IN (${List.filled(categoryIds.length, '?').join(',')})');
+      args.addAll(categoryIds);
+    }
+    if (fromIso != null) {
+      where.add('datetime(occurred_at) >= datetime(?)');
+      args.add(fromIso);
+    }
+    if (toIso != null) {
+      where.add('datetime(occurred_at) <= datetime(?)');
+      args.add(toIso);
+    }
+    if (keyword != null && keyword.trim().isNotEmpty) {
+      where.add(
+          '(note LIKE ? OR category_id IN (SELECT id FROM categories WHERE name LIKE ?))');
+      final like = '%${keyword.trim()}%';
+      args.addAll([like, like]);
+    }
+
+    final sql = StringBuffer('SELECT * FROM transactions');
+    if (where.isNotEmpty) sql.write(' WHERE ${where.join(' AND ')}');
+    sql.write(' ORDER BY datetime(occurred_at) DESC');
+
+    final rows = await db.rawQuery(sql.toString(), args);
+    return rows
+        .map((row) => TransactionRecord.fromRow(Map<String, dynamic>.from(row)))
+        .toList();
+  }
+
+  Future<TransactionRecord?> transactionById(String id) async {
+    final rows = await db.query(
+      'transactions',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return TransactionRecord.fromRow(Map<String, dynamic>.from(rows.first));
+  }
+
+  Future<List<CategoryRecord>> queryCategories({
+    String? type,
+    bool includeDeleted = false,
+  }) async {
+    final where = <String>[];
+    final args = <dynamic>[];
+    if (!includeDeleted) where.add('deleted_at IS NULL');
+    if (type != null && type.isNotEmpty) {
+      where.add('type = ?');
+      args.add(type);
+    }
+    final sql = StringBuffer('SELECT * FROM categories');
+    if (where.isNotEmpty) sql.write(' WHERE ${where.join(' AND ')}');
+    sql.write(' ORDER BY sort_order ASC');
+    final rows = await db.rawQuery(sql.toString(), args);
+    return rows
+        .map((row) => CategoryRecord.fromRow(Map<String, dynamic>.from(row)))
+        .toList();
+  }
+
+  /// 各分类的有效流水笔数，用于分类管理页展示。
+  Future<Map<String, int>> categoryUsageCounts() async {
+    final rows = await db.rawQuery(
+      'SELECT category_id, COUNT(*) AS c FROM transactions '
+      'WHERE deleted_at IS NULL GROUP BY category_id',
+    );
+    return {
+      for (final row in rows)
+        row['category_id'] as String: (row['c'] as num).toInt(),
+    };
+  }
+
+  Future<void> insertTransaction(TransactionRecord transaction) async {
+    await db.insert(
+      'transactions',
+      _transactionMap(transaction),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    changes.bump();
+  }
+
+  Future<void> updateTransaction(TransactionRecord transaction) async {
+    await db.update(
+      'transactions',
+      _transactionMap(transaction),
+      where: 'id = ?',
+      whereArgs: [transaction.id],
+    );
+    changes.bump();
+  }
+
+  Future<void> softDeleteTransaction(String id) async {
+    final now = nowIso();
+    await db.update(
+      'transactions',
+      {'deleted_at': now, 'updated_at': now},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    changes.bump();
+  }
+
+  Future<void> saveCategory(CategoryRecord category) async {
+    await db.insert(
+      'categories',
+      _categoryMap(category),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    changes.bump();
+  }
+
+  Future<void> softDeleteCategory(String id) async {
+    final now = nowIso();
+    await db.update(
+      'categories',
+      {'deleted_at': now, 'updated_at': now},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    changes.bump();
+  }
+
+  Future<void> updateSortOrders(Map<String, int> orders) async {
+    await db.transaction((txn) async {
+      for (final entry in orders.entries) {
+        await txn.update(
+          'categories',
+          {'sort_order': entry.value, 'updated_at': nowIso()},
+          where: 'id = ?',
+          whereArgs: [entry.key],
+        );
+      }
+    });
+    changes.bump();
+  }
+
+  Future<String?> getMeta(String key) async {
+    final rows = await db.query('app_meta',
+        where: 'key = ?', whereArgs: [key], limit: 1);
+    if (rows.isEmpty) return null;
+    return rows.first['value'] as String?;
+  }
+
+  Future<void> setMeta(String key, String value) async {
+    await db.insert(
+      'app_meta',
+      {'key': key, 'value': value},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<TransactionRecord>> allTransactionsForBackup() =>
+      queryTransactions(includeDeleted: true);
+
+  Future<List<CategoryRecord>> allCategoriesForBackup() =>
+      queryCategories(includeDeleted: true);
+
+  Future<void> replaceAllFromBackup({
+    required List<TransactionRecord> transactions,
+    required List<CategoryRecord> categories,
+  }) async {
+    await db.transaction((txn) async {
+      await txn.delete('transactions');
+      await txn.delete('categories');
+      for (final category in categories) {
+        await txn.insert('categories', _categoryMap(category));
+      }
+      for (final transaction in transactions) {
+        await txn.insert('transactions', _transactionMap(transaction));
+      }
+    });
+    await _seedPresets();
+    changes.bump();
+  }
+
+  Future<void> clearAll() async {
+    await db.transaction((txn) async {
+      await txn.delete('transactions');
+      await txn.delete('categories');
+    });
+    await _seedPresets();
+    changes.bump();
+  }
+}

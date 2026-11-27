@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+
+const String appName = '提篮桥';
+const String appVersion = '1.0.0';
+/// 发布版本日期，展示在「关于」页版本号后面。
+/// 每次出包改版本号时同步改这里。
+const String releaseDate = '2026-11-27';
+const String backupFormat = 'tilanqiao-backup';
+const int backupSchemaVersion = 1;
+const String currencyCode = 'CNY';
+
+const Color brandColor = Color(0xFF3B6EF6);
+const Color expenseColor = Color(0xFFE24B4A);
+const Color incomeColor = Color(0xFF12A150);
+const Color mutedColor = Color(0xFF8792A2);
+const Color lineColor = Color(0xFFE8ECF2);
+const Color surfaceColor = Color(0xFFF7F9FC);
+
+const String typeExpense = 'expense';
+const String typeIncome = 'income';
+
+/// 备注最大长度。
+/// 备注会拼进明细列表的标题行（「餐饮 · 备注」），太长会把分类名和时间挤掉，
+/// 所以按一行能完整显示的字数卡在 12 个字。
+const int noteMaxLength = 12;
+
+/// 预设分类，与视觉稿 P02 的记一笔分类网格一致。
+/// 支出 8 个（「酒店」在「其他」之前，「其他」固定末位）；收入 7 个。
+/// 注：PRD 第 4 章原列 11 个支出分类（多出教育 / 人情 / 旅行），
+/// 按「以视觉稿为准」的约定收敛为 8 个。
+const List<Map<String, dynamic>> presetCategories = [
+  {
+    'id': 'exp_food',
+    'name': '餐饮',
+    'type': typeExpense,
+    'icon': 'restaurant',
+    'color': '#E24B4A',
+    'sortOrder': 1
+  },
+  {
+    'id': 'exp_transport',
+    'name': '交通',
+    'type': typeExpense,
+    'icon': 'car',
+    'color': '#378ADD',
+    'sortOrder': 2
+  },
+  {
+    'id': 'exp_shopping',
+    'name': '购物',
+    'type': typeExpense,
+    'icon': 'bag',
+    'color': '#7F77DD',
+    'sortOrder': 3
+  },
+  {
+    'id': 'exp_housing',
+    'name': '居住',
+    'type': typeExpense,
+    'icon': 'home',
+    'color': '#12A150',
+    'sortOrder': 4
+  },
+  {
+    'id': 'exp_fun',
+    'name': '娱乐',
+    'type': typeExpense,
+    'icon': 'play',
+    'color': '#D4537E',
+    'sortOrder': 5
+  },
+  {
+    'id': 'exp_medical',
+    'name': '医疗',
+    'type': typeExpense,
+    'icon': 'cross',
+    'color': '#E24B4A',
+    'sortOrder': 6
+  },
+  {
+    'id': 'exp_hotel',
+    'name': '酒店',
+    'type': typeExpense,
+    'icon': 'bed',
+    'color': '#D4537E',
+    'sortOrder': 7
+  },
+  {
+    'id': 'exp_other',
+    'name': '其他',
+    'type': typeExpense,
+    'icon': 'dots',
+    'color': '#888780',
+    'sortOrder': 8
+  },
+  {
+    'id': 'inc_salary',
+    'name': '工资',
+    'type': typeIncome,
+    'icon': 'case',
+    'color': '#0F6E56',
+    'sortOrder': 1
+  },
+  {
+    'id': 'inc_bonus',
+    'name': '奖金',
+    'type': typeIncome,
+    'icon': 'star',
+    'color': '#BA7517',
+    'sortOrder': 2
+  },
+  {
+    'id': 'inc_parttime',
+    'name': '兼职',
+    'type': typeIncome,
+    'icon': 'case',
+    'color': '#378ADD',
+    'sortOrder': 3
+  },
+  {
+    'id': 'inc_invest',
+    'name': '理财',
+    'type': typeIncome,
+    'icon': 'trend',
+    'color': '#12A150',
+    'sortOrder': 4
+  },
+  {
+    'id': 'inc_redpacket',
+    'name': '红包',
+    'type': typeIncome,
+    'icon': 'gift',
+    'color': '#E24B4A',
+    'sortOrder': 5
+  },
+  {
+    'id': 'inc_reimburse',
+    'name': '报销',
+    'type': typeIncome,
+    'icon': 'receipt',
+    'color': '#7F77DD',
+    'sortOrder': 6
+  },
+  {
+    'id': 'inc_other',
+    'name': '其他',
+    'type': typeIncome,
+    'icon': 'dots',
+    'color': '#888780',
+    'sortOrder': 7
+  },
+];
+
+/// 已下线的预设分类：升级时若未被流水引用则软删除。
+const List<String> retiredPresetCategoryIds = [
+  'exp_edu',
+  'exp_gift',
+  'exp_travel',
+];
+
+IconData iconByName(String name) {
+  switch (name) {
+    case 'restaurant':
+      return Icons.restaurant;
+    case 'car':
+      return Icons.directions_car_outlined;
+    case 'bag':
+      return Icons.shopping_bag_outlined;
+    case 'home':
+      return Icons.home_outlined;
+    case 'play':
+      return Icons.play_circle_outline;
+    case 'cross':
+      return Icons.medical_services_outlined;
+    case 'book':
+      return Icons.menu_book_outlined;
+    case 'gift':
+      return Icons.card_giftcard_outlined;
+    case 'plane':
+      return Icons.flight_outlined;
+    case 'bed':
+      return Icons.hotel_outlined;
+    case 'case':
+      return Icons.work_outline;
+    case 'star':
+      return Icons.star_outline;
+    case 'trend':
+      return Icons.trending_up;
+    case 'receipt':
+      return Icons.receipt_long_outlined;
+    default:
+      return Icons.more_horiz;
+  }
+}
+
+Color colorByHex(String hex, Color fallback) {
+  final value = int.tryParse(hex.replaceAll('#', ''), radix: 16);
+  if (value == null) return fallback;
+  return Color(value | 0xFF000000);
+}
