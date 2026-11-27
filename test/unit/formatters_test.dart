@@ -68,10 +68,11 @@ void main() {
     });
 
     test('秒级时间戳格式', () {
-      expect(
-        formatIsoSecond('2026-11-27T12:31:02.000+08:00'),
-        '2026-11-27 12:31:02',
-      );
+      // 不能写死 '...+08:00' 再断言 12:31 —— formatIsoSecond 会转成本地时区，
+      // 在 UTC 的 CI 机器上会差 8 小时。这里用本地时间造 ISO 再格式化回来，
+      // 顺带覆盖个位数补零。
+      final local = DateTime(2026, 1, 5, 9, 3, 7);
+      expect(formatIsoSecond(toIsoWithOffset(local)), '2026-01-05 09:03:07');
     });
   });
 }
