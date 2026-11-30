@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 const String appName = '提篮桥';
-const String appVersion = '1.0.1';
+const String appVersion = '1.0.2';
 /// 发布版本日期，展示在「关于」页版本号后面。
 /// 每次出包改版本号时同步改这里。
-const String releaseDate = '2026-11-27';
+const String releaseDate = '2026-11-30';
 const String backupFormat = 'tilanqiao-backup';
 const int backupSchemaVersion = 1;
 const String currencyCode = 'CNY';

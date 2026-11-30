@@ -237,6 +237,9 @@ class AppLogo extends StatelessWidget {
 /// 传 [controller] 时由外部持有（详情页保存要用），否则内部自建。
 class NoteField extends StatefulWidget {
   final TextEditingController? controller;
+
+  /// 传了就用外部的焦点节点，页面据此判断「现在是不是在写备注」。
+  final FocusNode? focusNode;
   final String initial;
   final ValueChanged<String>? onChanged;
   final double minHeight;
@@ -244,6 +247,7 @@ class NoteField extends StatefulWidget {
   const NoteField({
     super.key,
     this.controller,
+    this.focusNode,
     this.initial = '',
     this.onChanged,
     this.minHeight = 40,
@@ -295,9 +299,13 @@ class _NoteFieldState extends State<NoteField> {
           Expanded(
             child: TextField(
               controller: _controller,
+              focusNode: widget.focusNode,
               textAlign: TextAlign.right,
               maxLength: noteMaxLength,
               maxLengthEnforcement: MaxLengthEnforcement.enforced,
+              // 备注只有一行，给输入法一个「完成」键：点完就收起键盘，
+              // 焦点回到金额，数字键盘随之回来。
+              textInputAction: TextInputAction.done,
               style: TextStyle(fontSize: 12, color: palette.ink),
               decoration: InputDecoration(
                 counterText: '',
