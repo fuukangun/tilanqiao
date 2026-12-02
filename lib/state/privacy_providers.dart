@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants.dart';
 import '../data/privacy_channel.dart';
 import '../data/privacy_repository.dart';
 
@@ -8,6 +9,7 @@ class PrivacyState {
   final bool enabled;
   final bool hasPin;
   final int graceSeconds;
+  final String unlockMethod;
   final bool unlocked;
   final int failedAttempts;
   final DateTime? cooldownUntil;
@@ -20,6 +22,7 @@ class PrivacyState {
     required this.enabled,
     required this.hasPin,
     required this.graceSeconds,
+    this.unlockMethod = privacyDefaultUnlockMethod,
     required this.unlocked,
     this.failedAttempts = 0,
     this.cooldownUntil,
@@ -31,11 +34,15 @@ class PrivacyState {
 
   bool get locked => enabled && !unlocked;
 
+  /// 进入解锁页时是否直接唤起系统指纹。指纹不可用或处于冷却时仍回落到密码。
+  bool get biometricFirst => unlockMethod == unlockMethodBiometric;
+
   factory PrivacyState.fromSnapshot(PrivacySnapshot snapshot) {
     return PrivacyState(
       enabled: snapshot.enabled,
       hasPin: snapshot.hasPin,
       graceSeconds: snapshot.graceSeconds,
+      unlockMethod: snapshot.unlockMethod,
       unlocked: !snapshot.enabled,
     );
   }
@@ -44,6 +51,7 @@ class PrivacyState {
     bool? enabled,
     bool? hasPin,
     int? graceSeconds,
+    String? unlockMethod,
     bool? unlocked,
     int? failedAttempts,
     DateTime? cooldownUntil,
@@ -58,6 +66,7 @@ class PrivacyState {
       enabled: enabled ?? this.enabled,
       hasPin: hasPin ?? this.hasPin,
       graceSeconds: graceSeconds ?? this.graceSeconds,
+      unlockMethod: unlockMethod ?? this.unlockMethod,
       unlocked: unlocked ?? this.unlocked,
       failedAttempts: failedAttempts ?? this.failedAttempts,
       cooldownUntil:
@@ -124,6 +133,17 @@ class PrivacyController extends StateNotifier<PrivacyState> {
     final normalized = normalizeGrace(seconds);
     await _repository.setGraceSeconds(normalized);
     state = state.copyWith(graceSeconds: normalized);
+  }
+
+  /// 切换默认解锁方式；指纹不可用时拒绝切到指纹优先。
+  Future<bool> setUnlockMethod(String method) async {
+    final normalized = normalizeUnlockMethod(method);
+    if (normalized == unlockMethodBiometric && !state.biometricAvailable) {
+      return false;
+    }
+    await _repository.setUnlockMethod(normalized);
+    state = state.copyWith(unlockMethod: normalized);
+    return true;
   }
 
   Future<void> savePin(
@@ -275,6 +295,10 @@ String graceLabel(int seconds) => switch (seconds) {
       300 => '5 分钟',
       _ => '$seconds 秒',
     };
+
+/// 设置页解锁方式条目的展示文案。
+String unlockMethodLabel(String method) =>
+    method == unlockMethodBiometric ? '指纹优先' : '密码优先';
 
 /// 供测试使用：不依赖 Flutter UI 的宽限期判定。
 bool shouldLockAfterBackground({

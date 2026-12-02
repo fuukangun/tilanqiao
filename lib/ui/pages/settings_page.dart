@@ -233,6 +233,81 @@ class SettingsPage extends ConsumerWidget {
     await ref.read(privacyControllerProvider.notifier).setGraceSeconds(result);
   }
 
+  Future<void> _pickUnlockMethod(BuildContext context, WidgetRef ref) async {
+    // 打开弹层前先问一次系统，避免把「不可用」误报成可选。
+    await ref
+        .read(privacyControllerProvider.notifier)
+        .loadBiometricAvailability();
+    if (!context.mounted) return;
+
+    final palette = AppPalette.of(context);
+    final privacy = ref.read(privacyControllerProvider);
+    final available = privacy.biometricAvailable;
+
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: palette.card,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SheetHandle(),
+              const SheetHeader(title: '解锁方式'),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  '进入 App 时默认用哪种方式解锁',
+                  style: TextStyle(fontSize: 11, color: palette.muted),
+                ),
+              ),
+              _UnlockMethodRow(
+                title: '密码优先',
+                subtitle: '停在密码键盘，需要时再点指纹',
+                icon: Icons.password_rounded,
+                selected: privacy.unlockMethod == unlockMethodPin,
+                enabled: true,
+                palette: palette,
+                onTap: () => Navigator.of(context).pop(unlockMethodPin),
+              ),
+              _UnlockMethodRow(
+                title: '指纹优先',
+                subtitle: available ? '进入解锁页即唤起系统指纹' : '当前设备不可用（未录入或未开启）',
+                icon: Icons.fingerprint_rounded,
+                selected: privacy.unlockMethod == unlockMethodBiometric,
+                enabled: available,
+                palette: palette,
+                onTap: () => Navigator.of(context).pop(unlockMethodBiometric),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '两种方式始终互为备份，指纹不可用时可随时改用密码。',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 10.5, color: palette.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (result == null || !context.mounted) return;
+    final ok = await ref
+        .read(privacyControllerProvider.notifier)
+        .setUnlockMethod(result);
+    if (!context.mounted) return;
+    _toast(context, ok ? '解锁方式已更新' : '当前设备不支持指纹，已保留密码优先');
+  }
+
   Future<void> _changePin(BuildContext context) async {
     final verified = await showPrivacyVerifyDialog(
       context,
@@ -362,6 +437,13 @@ class SettingsPage extends ConsumerWidget {
                   onChanged: (next) => _togglePrivacy(context, ref, next),
                 ),
                 if (privacy.enabled) ...[
+                  _SetItem(
+                    icon: Icons.lock_open_rounded,
+                    label: '解锁方式',
+                    tail: unlockMethodLabel(privacy.unlockMethod),
+                    palette: palette,
+                    onTap: () => _pickUnlockMethod(context, ref),
+                  ),
                   _SetItem(
                     icon: Icons.timer_outlined,
                     label: '解锁宽限期',
@@ -616,6 +698,83 @@ class _SetItem extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 解锁方式弹层里的一行：标题 + 说明 + 选中态。
+class _UnlockMethodRow extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final bool enabled;
+  final AppPalette palette;
+  final VoidCallback onTap;
+
+  const _UnlockMethodRow({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.selected,
+    required this.enabled,
+    required this.palette,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = enabled ? palette.ink : palette.muted;
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: palette.line.withValues(alpha: 0.7),
+              width: 0.5,
+            ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: enabled ? AppColors.brand : palette.muted,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: tint,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 10.5, color: palette.muted),
+                  ),
+                ],
+              ),
+            ),
+            if (selected)
+              const Icon(
+                Icons.check_rounded,
+                size: 18,
+                color: AppColors.brand,
+              ),
+          ],
         ),
       ),
     );

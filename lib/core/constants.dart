@@ -17,11 +17,18 @@ const String privacyGraceKey = 'privacy_grace_seconds';
 const String privacyPinSaltKey = 'privacy_pin_salt';
 const String privacyPinHashKey = 'privacy_pin_hash';
 const String privacyPinIterationsKey = 'privacy_pin_iterations';
+const String privacyUnlockMethodKey = 'privacy_unlock_method';
 
 /// 宽限期允许的取值（秒）：立即 / 30 秒 / 1 分钟 / 3 分钟 / 5 分钟。
 const List<int> privacyGraceOptions = [0, 30, 60, 180, 300];
 const int privacyDefaultGraceSeconds = 30;
 const int privacyMaxGraceSeconds = 300;
+
+/// 解锁方式：pin 密码优先，biometric 指纹优先（进入解锁页即唤起系统指纹）。
+const String unlockMethodPin = 'pin';
+const String unlockMethodBiometric = 'biometric';
+const List<String> privacyUnlockMethods = [unlockMethodPin, unlockMethodBiometric];
+const String privacyDefaultUnlockMethod = unlockMethodPin;
 
 const Color brandColor = Color(0xFF3B6EF6);
 const Color expenseColor = Color(0xFFE24B4A);

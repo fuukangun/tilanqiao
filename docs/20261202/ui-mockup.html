@@ -178,6 +178,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></symbol>
   <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 11a2 2 0 0 1 2 2c0 2-.4 4-1 5.5"/><path d="M8.5 10.5a3.5 3.5 0 0 1 7 0c0 1.5-.2 3-.6 4.3"/><path d="M6 9a6 6 0 0 1 12 0c0 2-.3 4-1 6"/><path d="M4 7a9 9 0 0 1 16 0"/><path d="M12 20c.5-1.5.8-3 .8-4.5"/></symbol>
   <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.6 9.6 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.7"/><path d="M6.3 7.7C3.8 9.3 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
@@ -200,7 +201,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
     <div>
       <p class="eyebrow">提篮桥 · 隐私模式视觉稿 v1.1</p>
       <h1>把「私」延伸到每一次进入与切换</h1>
-      <p class="lead">对应 PRD v1.1 的 P19–P25。沿用 v0.1 的浅色基调、品牌蓝和线性图标；新增解锁宽限期设置、指纹重置密码流程，并保留设置开关、6 位密码、系统指纹提示、关闭验证与安卓多任务遮挡效果。</p>
+      <p class="lead">对应 PRD v1.2 的 P19–P26。沿用 v0.1 的浅色基调、品牌蓝和线性图标；新增解锁宽限期设置、默认解锁方式（密码 / 指纹优先）、指纹重置密码流程，并保留设置开关、6 位密码、系统指纹提示、关闭验证与安卓多任务遮挡效果。</p>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--brand)"></i>主操作蓝</span>
@@ -250,6 +251,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
                 <span class="switch on" id="privacy-switch" role="switch" aria-checked="true" tabindex="0"><i></i></span>
               </div>
               <div class="set-item sub"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow">解锁宽限期</span><span class="tail" id="grace-tail">30 秒 ›</span></div>
+              <div class="set-item sub"><svg class="ico sm"><use href="#i-unlock"/></svg><span class="grow">解锁方式</span><span class="tail" id="method-tail">密码优先 ›</span></div>
               <div class="set-item sub"><svg class="ico sm"><use href="#i-key"/></svg><span class="grow">修改隐私密码</span><span class="tail">›</span></div>
               <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">货币</span><span class="tail">人民币 ¥ ›</span></div>
             </div>
@@ -428,6 +430,43 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
       <div class="caption"><b>P24 解锁宽限期（可交互）</b><span>单选即时生效；冷启动不受宽限期影响，多任务遮挡始终生效</span></div>
     </div>
 
+    <!-- P26 解锁方式 -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body" style="position:relative;padding:0">
+            <div style="padding:14px;opacity:.4">
+              <div class="screen-head"><h2>设置</h2></div>
+              <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">主题模式</span><span class="tail">跟随系统 ›</span></div>
+              <div class="set-item hl"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">隐私模式</span><span class="switch on"><i></i></span></div>
+              <div class="set-item sub"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow">解锁宽限期</span><span class="tail">30 秒 ›</span></div>
+              <div class="set-item sub"><svg class="ico sm"><use href="#i-unlock"/></svg><span class="grow">解锁方式</span><span class="tail">密码优先 ›</span></div>
+            </div>
+            <div class="scrim"></div>
+            <div class="sheet">
+              <div class="sheet-bar"></div>
+              <div class="sheet-title">解锁方式</div>
+              <div class="sheet-sub">进入 App 时默认用哪种方式解锁</div>
+              <div class="option-list">
+                <div class="option-row sel"><svg class="ico sm"><use href="#i-key"/></svg><span class="grow"><b>密码优先</b><span>停在密码键盘，需要时再点指纹</span></span><svg class="ico option-check"><use href="#i-check"/></svg></div>
+                <div class="option-row"><svg class="ico sm"><use href="#i-fingerprint"/></svg><span class="grow"><b>指纹优先</b><span>进入解锁页即唤起系统指纹</span></span><svg class="ico option-check" style="visibility:hidden"><use href="#i-check"/></svg></div>
+              </div>
+              <div class="sheet-note">两种方式始终互为备份 · 指纹不可用时可随时改用密码</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="nav-item"><svg class="ico"><use href="#i-home"/></svg>首页</div>
+            <div class="nav-item"><svg class="ico"><use href="#i-list"/></svg>明细</div>
+            <div class="nav-add"><svg class="ico lg"><use href="#i-plus"/></svg></div>
+            <div class="nav-item"><svg class="ico"><use href="#i-chart"/></svg>报表</div>
+            <div class="nav-item on"><svg class="ico"><use href="#i-settings"/></svg>设置</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>P26 解锁方式选择器</b><span>默认「密码优先」；设备无指纹或系统锁定时「指纹优先」置灰不可选</span></div>
+    </div>
+
     <!-- P25 指纹重置密码 -->
     <div class="unit">
       <div class="device"><div class="notch"></div>
@@ -532,7 +571,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
   </section>
 
   <div class="footer">
-    <b>设计说明</b> · 本稿对应 `docs/20261202/PRD.md` v1.1 的 P19–P25，沿用 v0.1 的 300×646 设备框与配色变量。v1.1 新增解锁宽限期（默认 30 秒、上限 5 分钟）与指纹重置密码流程：冷启动始终解锁、后台返回按宽限期判定，忘记密码经系统 BiometricPrompt 验证后重设。密码输入统一为 6 位圆点，错误态用红色仅提示剩余次数；App 不自绘指纹识别动画。标注「可交互」的页面可直接点击体验。多任务场景为效果示意，不同 ROM 的系统卡片外观以实测为准。
+    <b>设计说明</b> · 本稿对应 `docs/20261202/PRD.md` v1.2 的 P19–P26，沿用 v0.1 的 300×646 设备框与配色变量。v1.1 新增解锁宽限期（默认 30 秒、上限 5 分钟）与指纹重置密码流程；v1.2 新增 P26 解锁方式选择器（密码优先 / 指纹优先，默认密码优先），并修正 P20 保存成功后返回设置页。冷启动始终解锁、后台返回按宽限期判定，忘记密码经系统 BiometricPrompt 验证后重设。密码输入统一为 6 位圆点，错误态用红色仅提示剩余次数；App 不自绘指纹识别动画。标注「可交互」的页面可直接点击体验。多任务场景为效果示意，不同 ROM 的系统卡片外观以实测为准。
   </div>
 </div>
 

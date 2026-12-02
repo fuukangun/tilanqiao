@@ -21,14 +21,13 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
   String _pin = '';
   String? _error;
   bool _busy = false;
+  bool _autoTried = false;
   Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(privacyControllerProvider.notifier).loadBiometricAvailability();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       final controller = ref.read(privacyControllerProvider.notifier);
@@ -39,6 +38,19 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
         setState(() {});
       }
     });
+  }
+
+  /// 默认方式为「指纹优先」时，进入页面即唤起系统指纹；每次进页只自动尝试一次，
+  /// 取消后不再骚扰，用户可继续输入密码或手动点指纹按钮。
+  Future<void> _bootstrap() async {
+    final controller = ref.read(privacyControllerProvider.notifier);
+    await controller.loadBiometricAvailability();
+    if (!mounted) return;
+    final state = ref.read(privacyControllerProvider);
+    if (_autoTried || !state.biometricFirst || !state.biometricAvailable) return;
+    if (controller.cooldownActive) return;
+    _autoTried = true;
+    await _authenticate();
   }
 
   @override
@@ -105,7 +117,7 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
     final message = switch (result) {
       BiometricResult.lockout => '指纹已被系统锁定，请使用密码解锁',
       BiometricResult.unavailable => '当前设备无法使用指纹，请使用密码',
-      BiometricResult.canceled => null,
+      BiometricResult.canceled => _pin.isEmpty ? '已取消，可输入密码解锁' : null,
       _ => '指纹验证未通过，请重试或使用密码',
     };
     if (message != null) {
@@ -142,7 +154,9 @@ class _UnlockPageState extends ConsumerState<UnlockPage> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  '请输入 6 位密码或使用指纹解锁',
+                  privacy.biometricFirst && privacy.biometricAvailable
+                      ? '请验证指纹，或输入 6 位密码'
+                      : '请输入 6 位密码或使用指纹解锁',
                   style: TextStyle(fontSize: 12, color: palette.muted),
                 ),
                 const SizedBox(height: 24),

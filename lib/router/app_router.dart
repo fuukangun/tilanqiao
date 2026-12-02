@@ -30,8 +30,11 @@ class _PrivacyRefreshNotifier extends ChangeNotifier {
 /// 二级页一律 `push` 全屏，弹层一律 `showModalBottomSheet` / `showDialog`。
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _PrivacyRefreshNotifier();
-  ref.listen<PrivacyState>(privacyControllerProvider, (_, __) {
-    refresh.notify();
+  // 只在「是否需要门禁」变化时刷新路由。
+  // 若每次状态变更都刷新，设置/修改密码保存后触发的状态更新会重建当前页面，
+  // 页面 State 被丢弃，保存完成后的返回导航就失效了。
+  ref.listen<PrivacyState>(privacyControllerProvider, (previous, next) {
+    if (previous?.locked != next.locked) refresh.notify();
   });
   ref.onDispose(refresh.dispose);
 

@@ -14,11 +14,13 @@ class PrivacySnapshot {
   final bool enabled;
   final bool hasPin;
   final int graceSeconds;
+  final String unlockMethod;
 
   const PrivacySnapshot({
     required this.enabled,
     required this.hasPin,
     required this.graceSeconds,
+    this.unlockMethod = privacyDefaultUnlockMethod,
   });
 
   factory PrivacySnapshot.empty() => const PrivacySnapshot(
@@ -55,6 +57,9 @@ class PrivacyRepository {
       enabled: enabled,
       hasPin: (salt?.isNotEmpty ?? false) && (hash?.isNotEmpty ?? false),
       graceSeconds: normalizeGrace(grace),
+      unlockMethod: normalizeUnlockMethod(
+        await _db.getMeta(privacyUnlockMethodKey),
+      ),
     );
   }
 
@@ -74,6 +79,15 @@ class PrivacyRepository {
 
   Future<void> setGraceSeconds(int seconds) async {
     await _db.setMeta(privacyGraceKey, normalizeGrace(seconds).toString());
+  }
+
+  /// 默认解锁方式：`pin` 或 `biometric`。
+  Future<String> getUnlockMethod() async {
+    return normalizeUnlockMethod(await _db.getMeta(privacyUnlockMethodKey));
+  }
+
+  Future<void> setUnlockMethod(String method) async {
+    await _db.setMeta(privacyUnlockMethodKey, normalizeUnlockMethod(method));
   }
 
   Future<bool> hasPin() async {
@@ -143,6 +157,12 @@ int normalizeGrace(int seconds) {
   if (privacyGraceOptions.contains(seconds)) return seconds;
   if (seconds <= 0) return 0;
   return privacyMaxGraceSeconds;
+}
+
+/// 非法或缺失的取值一律回落到密码优先，避免脏数据把用户挡在门外。
+String normalizeUnlockMethod(String? method) {
+  if (method == unlockMethodBiometric) return unlockMethodBiometric;
+  return privacyDefaultUnlockMethod;
 }
 
 /// 供测试与 UI 复用：两次密码是否一致、是否为全相同数字。

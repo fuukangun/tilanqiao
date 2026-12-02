@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tilanqiao/core/constants.dart';
 import 'package:tilanqiao/data/privacy_repository.dart';
 import 'package:tilanqiao/state/privacy_providers.dart';
 
@@ -86,4 +87,54 @@ void main() {
       );
     });
   });
+
+  group('解锁方式', () {
+    test('非法或缺失取值回落到密码优先', () {
+      expect(normalizeUnlockMethod(null), unlockMethodPin);
+      expect(normalizeUnlockMethod(''), unlockMethodPin);
+      expect(normalizeUnlockMethod('face'), unlockMethodPin);
+      expect(normalizeUnlockMethod('biometric'), unlockMethodBiometric);
+      expect(normalizeUnlockMethod('pin'), unlockMethodPin);
+    });
+
+    test('状态默认密码优先，指纹优先时标记 biometricFirst', () {
+      final base = PrivacyState.fromSnapshot(PrivacySnapshot.empty());
+      expect(base.biometricFirst, isFalse);
+      expect(base.copyWith(unlockMethod: unlockMethodBiometric).biometricFirst,
+          isTrue);
+    });
+
+    test('指纹不可用时拒绝切到指纹优先', () async {
+      final controller = PrivacyController(
+        _StubRepository(),
+        PrivacySnapshot.empty(),
+      );
+      expect(
+        await controller.setUnlockMethod(unlockMethodBiometric),
+        isFalse,
+      );
+      expect(controller.state.unlockMethod, unlockMethodPin);
+    });
+
+    test('指纹可用时可切到指纹优先并持久化', () async {
+      final repository = _StubRepository();
+      final controller = PrivacyController(repository, PrivacySnapshot.empty());
+      await controller.loadBiometricAvailability();
+      expect(controller.state.biometricAvailable, isTrue);
+
+      expect(await controller.setUnlockMethod(unlockMethodBiometric), isTrue);
+      expect(controller.state.unlockMethod, unlockMethodBiometric);
+      expect(repository.savedMethod, unlockMethodBiometric);
+    });
+  });
+}
+
+class _StubRepository extends PrivacyRepository {
+  String? savedMethod;
+
+  @override
+  Future<void> setUnlockMethod(String method) async => savedMethod = method;
+
+  @override
+  Future<bool> canAuthenticate() async => true;
 }

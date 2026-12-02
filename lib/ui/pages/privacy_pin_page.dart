@@ -98,17 +98,23 @@ class _PrivacyPinPageState extends ConsumerState<PrivacyPinPage> {
     }
 
     setState(() => _saving = true);
+    // 先拿到 router：保存会触发隐私状态更新，页面可能被重建，
+    // 之后再依赖本页 context 导航就不可靠了。
+    final router = GoRouter.of(context);
+    final isReset = widget.mode == PinPageMode.reset;
+    final pending = isReset ? ref.read(pendingLocationProvider) : null;
     try {
       await ref.read(privacyControllerProvider.notifier).savePin(
             pin,
             enableAfter: widget.mode == PinPageMode.setup,
             unlockAfter: widget.mode != PinPageMode.change,
           );
-      if (!mounted) return;
-      if (widget.mode == PinPageMode.reset) {
-        context.go(ref.read(pendingLocationProvider));
+      if (isReset) {
+        router.go(pending ?? '/home');
+      } else if (router.canPop()) {
+        router.pop();
       } else {
-        context.pop();
+        router.go('/settings');
       }
     } catch (_) {
       if (!mounted) return;
