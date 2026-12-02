@@ -96,7 +96,8 @@ class AppRepository {
   Future<void> saveCategory(CategoryRecord category) =>
       _db.saveCategory(category);
 
-  Future<void> deleteCategory(String id) => _db.softDeleteCategory(id);
+  /// 删除分类；分类下仍有流水时不做任何改动并返回 `false`。
+  Future<bool> deleteCategory(String id) => _db.softDeleteCategory(id);
 
   Future<void> updateSortOrders(Map<String, int> orders) =>
       _db.updateSortOrders(orders);

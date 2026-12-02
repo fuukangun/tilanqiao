@@ -44,11 +44,15 @@ const List<String> _colorOptions = [
 ];
 
 /// P17 分类编辑弹窗：名称、图标、颜色与删除。
+///
+/// [usageCount] 是该分类下未删除的流水笔数：大于 0 时不允许删除，
+/// 点击删除只给出原因说明，避免历史流水失去归属。
 Future<CategoryDialogResult?> showCategoryDialog(
   BuildContext context, {
   CategoryRecord? category,
   required String type,
   required List<CategoryRecord> siblings,
+  int usageCount = 0,
 }) {
   return showDialog<CategoryDialogResult>(
     context: context,
@@ -58,6 +62,7 @@ Future<CategoryDialogResult?> showCategoryDialog(
       category: category,
       type: type,
       siblings: siblings,
+      usageCount: usageCount,
     ),
   );
 }
@@ -66,11 +71,13 @@ class _CategoryDialog extends StatefulWidget {
   final CategoryRecord? category;
   final String type;
   final List<CategoryRecord> siblings;
+  final int usageCount;
 
   const _CategoryDialog({
     required this.category,
     required this.type,
     required this.siblings,
+    required this.usageCount,
   });
 
   @override
@@ -85,6 +92,8 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   String? _error;
 
   bool get _isNew => widget.category == null;
+
+  bool get _canDelete => widget.usageCount == 0;
 
   @override
   void dispose() {
@@ -128,6 +137,37 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   }
 
   Future<void> _delete() async {
+    if (!_canDelete) {
+      await showDialog<void>(
+        context: context,
+        useRootNavigator: true,
+        barrierColor: const Color(0x57121823),
+        builder: (context) => AlertDialog(
+          backgroundColor: AppPalette.of(context).card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.dialog),
+          ),
+          title: const Text('无法删除', style: TextStyle(fontSize: 15)),
+          content: Text(
+            '该分类下还有 ${widget.usageCount} 条流水。\n'
+            '请先把这些流水改到其他分类或删除，再删除本分类。',
+            style: TextStyle(
+              fontSize: 12,
+              color: AppPalette.of(context).muted,
+              height: 1.6,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('知道了'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       useRootNavigator: true,
@@ -139,7 +179,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
         ),
         title: const Text('删除这个分类？', style: TextStyle(fontSize: 15)),
         content: Text(
-          '历史流水会保留原分类 ID，但列表中将显示为「已删除分类」。',
+          '该分类下没有流水，删除后不再出现在记账与统计中。',
           style: TextStyle(
             fontSize: 12,
             color: AppPalette.of(context).muted,
@@ -326,7 +366,10 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                           ),
                           child: Text(
                             '删除',
-                            style: TextStyle(fontSize: 12, color: palette.exp),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: _canDelete ? palette.exp : palette.muted,
+                            ),
                           ),
                         ),
                       ),
@@ -337,6 +380,25 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                     Expanded(child: _saveButton(palette)),
                 ],
               ),
+              if (!_isNew && !_canDelete) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 12,
+                      color: palette.muted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        '该分类下有 ${widget.usageCount} 条流水，不能删除',
+                        style: TextStyle(fontSize: 10.5, color: palette.muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
