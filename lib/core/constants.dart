@@ -2,12 +2,26 @@ import 'package:flutter/material.dart';
 
 const String appName = '提篮桥';
 const String appVersion = '1.0.2';
+
 /// 发布版本日期，展示在「关于」页版本号后面。
 /// 每次出包改版本号时同步改这里。
 const String releaseDate = '2026-11-30';
 const String backupFormat = 'tilanqiao-backup';
 const int backupSchemaVersion = 1;
 const String currencyCode = 'CNY';
+
+/// 隐私模式：原生通道与本地存储键。
+const String privacyChannelName = 'com.tilanqiao.tilanqiao/privacy';
+const String privacyEnabledKey = 'privacy_mode_enabled';
+const String privacyGraceKey = 'privacy_grace_seconds';
+const String privacyPinSaltKey = 'privacy_pin_salt';
+const String privacyPinHashKey = 'privacy_pin_hash';
+const String privacyPinIterationsKey = 'privacy_pin_iterations';
+
+/// 宽限期允许的取值（秒）：立即 / 30 秒 / 1 分钟 / 3 分钟 / 5 分钟。
+const List<int> privacyGraceOptions = [0, 30, 60, 180, 300];
+const int privacyDefaultGraceSeconds = 30;
+const int privacyMaxGraceSeconds = 300;
 
 const Color brandColor = Color(0xFF3B6EF6);
 const Color expenseColor = Color(0xFFE24B4A);

@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants.dart';
 import '../../state/app_providers.dart';
+import '../../state/privacy_providers.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/app_dialogs.dart';
+import '../dialogs/privacy_dialogs.dart';
 import '../widgets/common_widgets.dart';
 
 /// P09 设置：分类管理、备份导入导出、主题与隐私说明。
@@ -110,11 +112,143 @@ class SettingsPage extends ConsumerWidget {
     context.go('/home');
   }
 
+  void _toast(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _togglePrivacy(
+    BuildContext context,
+    WidgetRef ref,
+    bool next,
+  ) async {
+    final privacy = ref.read(privacyControllerProvider);
+    final controller = ref.read(privacyControllerProvider.notifier);
+
+    if (next) {
+      if (!privacy.hasPin) {
+        context.push('/privacy/pin');
+        return;
+      }
+      await controller.enable();
+      if (context.mounted) _toast(context, '隐私模式已开启');
+      return;
+    }
+
+    final verified = await showPrivacyVerifyDialog(
+      context,
+      title: '关闭隐私模式',
+      message: '请验证密码或指纹，确认是你本人操作',
+    );
+    if (!verified) return;
+    await controller.disable();
+    if (context.mounted) _toast(context, '隐私模式已关闭');
+  }
+
+  Future<void> _pickGrace(BuildContext context, WidgetRef ref) async {
+    final palette = AppPalette.of(context);
+    final current = ref.read(privacyControllerProvider).graceSeconds;
+
+    final result = await showModalBottomSheet<int>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: palette.card,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SheetHandle(),
+              const SheetHeader(title: '解锁宽限期'),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  '后台返回时，多久内无需重新解锁',
+                  style: TextStyle(fontSize: 11, color: palette.muted),
+                ),
+              ),
+              for (final seconds in privacyGraceOptions)
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(seconds),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: palette.line.withValues(alpha: 0.7),
+                          width: 0.5,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          graceLabel(seconds),
+                          style: TextStyle(fontSize: 13, color: palette.ink),
+                        ),
+                        if (seconds == privacyMaxGraceSeconds) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '上限',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: palette.muted,
+                            ),
+                          ),
+                        ],
+                        const Spacer(),
+                        if (current == seconds)
+                          const Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: AppColors.brand,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Text(
+                '冷启动始终需要解锁；多任务遮挡不受宽限期影响。',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 10.5, color: palette.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (result == null) return;
+    await ref.read(privacyControllerProvider.notifier).setGraceSeconds(result);
+  }
+
+  Future<void> _changePin(BuildContext context) async {
+    final verified = await showPrivacyVerifyDialog(
+      context,
+      title: '修改隐私密码',
+      message: '请先验证当前密码或指纹',
+    );
+    if (!verified || !context.mounted) return;
+    context.push('/privacy/pin?mode=change');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final categories = ref.watch(categoriesProvider).asData?.value ?? [];
     final themeMode = ref.watch(themeModeProvider);
+    final privacy = ref.watch(privacyControllerProvider);
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -222,6 +356,27 @@ class SettingsPage extends ConsumerWidget {
                   palette: palette,
                   onTap: () => _pickTheme(context, ref),
                 ),
+                _PrivacySwitchItem(
+                  value: privacy.enabled,
+                  palette: palette,
+                  onChanged: (next) => _togglePrivacy(context, ref, next),
+                ),
+                if (privacy.enabled) ...[
+                  _SetItem(
+                    icon: Icons.timer_outlined,
+                    label: '解锁宽限期',
+                    tail: graceLabel(privacy.graceSeconds),
+                    palette: palette,
+                    onTap: () => _pickGrace(context, ref),
+                  ),
+                  _SetItem(
+                    icon: Icons.password_rounded,
+                    label: '修改隐私密码',
+                    tail: '',
+                    palette: palette,
+                    onTap: () => _changePin(context),
+                  ),
+                ],
                 _SetItem(
                   icon: Icons.work_outline_rounded,
                   label: '货币',
@@ -332,6 +487,76 @@ class _Group extends StatelessWidget {
         ),
         ...items,
       ],
+    );
+  }
+}
+
+class _PrivacySwitchItem extends StatelessWidget {
+  final bool value;
+  final AppPalette palette;
+  final ValueChanged<bool> onChanged;
+
+  const _PrivacySwitchItem({
+    required this.value,
+    required this.palette,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Material(
+        color: value ? palette.brandSoft : palette.surface,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: () => onChanged(!value),
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  size: 17,
+                  color: value ? AppColors.brand : const Color(0xFF66738A),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '隐私模式',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: value ? FontWeight.w600 : FontWeight.w400,
+                          color: value ? AppColors.brand : palette.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '进入需验证 · 多任务隐藏内容',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color:
+                              value ? const Color(0xFF6680C8) : palette.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: value,
+                  activeThumbColor: Colors.white,
+                  activeTrackColor: AppColors.brand,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
