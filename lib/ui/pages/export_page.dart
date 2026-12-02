@@ -146,7 +146,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
           ),
         ),
         Text(
-          '页面只显示统计信息，不展开流水明细。',
+          '备份包含全部分类（含自定义分类）与流水；本页只显示统计，不展开明细。',
           style: TextStyle(fontSize: 10, color: palette.muted, height: 1.6),
         ),
         const SizedBox(height: 10),

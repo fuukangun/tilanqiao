@@ -273,15 +273,30 @@ class AppDatabase {
     changes.bump();
   }
 
-  Future<void> softDeleteCategory(String id) async {
+  /// 分类下仍有未删除的流水时拒绝删除，返回 `false`。
+  /// 历史流水只存 `category_id`，删掉分类会让这些流水失去归属，
+  /// 因此在同一事务里先查引用数再决定是否软删除。
+  Future<bool> softDeleteCategory(String id) async {
     final now = nowIso();
-    await db.update(
-      'categories',
-      {'deleted_at': now, 'updated_at': now},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-    changes.bump();
+    var removed = false;
+    await db.transaction((txn) async {
+      final rows = await txn.rawQuery(
+        'SELECT COUNT(*) AS c FROM transactions '
+        'WHERE category_id = ? AND deleted_at IS NULL',
+        [id],
+      );
+      final used = (rows.first['c'] as num).toInt();
+      if (used > 0) return;
+      await txn.update(
+        'categories',
+        {'deleted_at': now, 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      removed = true;
+    });
+    if (removed) changes.bump();
+    return removed;
   }
 
   Future<void> updateSortOrders(Map<String, int> orders) async {

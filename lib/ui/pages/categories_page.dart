@@ -26,22 +26,27 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
 
   Future<void> _openEditor(
     List<CategoryRecord> all,
+    Map<String, int> usage,
     CategoryRecord? category,
   ) async {
     final siblings = all.where((item) => item.type == _type).toList();
+    final used = category == null ? 0 : (usage[category.id] ?? 0);
     final result = await showCategoryDialog(
       context,
       category: category,
       type: _type,
       siblings: siblings,
+      usageCount: used,
     );
     if (result == null || !mounted) return;
 
     final repository = ref.read(repositoryProvider);
     if (result.delete && category != null) {
-      await repository.deleteCategory(category.id);
+      final removed = await repository.deleteCategory(category.id);
       if (!mounted) return;
-      _snack('已删除分类「${category.name}」');
+      _snack(removed
+          ? '已删除分类「${category.name}」'
+          : '该分类下还有流水，不能删除');
       return;
     }
     final record = result.save;
@@ -115,7 +120,7 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
                   ),
                 ),
                 trailing: TextButton(
-                  onPressed: () => _openEditor(categories, null),
+                  onPressed: () => _openEditor(categories, usage, null),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 32),
                     padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -152,7 +157,7 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
                       icon: Icons.category_outlined,
                       message: '还没有分类\n点右上角「新增」创建一个',
                       actionLabel: '新增分类',
-                      onAction: () => _openEditor(categories, null),
+                      onAction: () => _openEditor(categories, usage, null),
                     )
                   : ReorderableListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -186,7 +191,7 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
                           count: usage[item.id] ?? 0,
                           palette: palette,
                           highlighted: item.id == widget.focusId,
-                          onTap: () => _openEditor(categories, item),
+                          onTap: () => _openEditor(categories, usage, item),
                         );
                       },
                     ),
