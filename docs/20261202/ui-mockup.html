@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提篮桥 · 隐私模式视觉稿 v1.0</title>
+<title>提篮桥 · 隐私模式视觉稿 v1.1</title>
 <style>
 :root{
   --bg:#F4F6FA; --card:#FFFFFF; --ink:#18212F; --muted:#8792A2; --line:#E8ECF2;
@@ -111,6 +111,31 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 .warn-card .ico{width:16px;height:16px;flex:none;margin-top:1px}
 .warn-card b{font-size:11.5px;display:block;margin-bottom:2px}
 .warn-card span{font-size:10.5px;line-height:1.5;color:#8A6320}
+.flow-extra{display:inline-flex;align-items:center;gap:6px;background:var(--teal-bg);color:var(--teal);border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:600;margin-left:auto}
+.compact .set-group{margin-top:7px}
+.compact .set-item{padding:6px 10px;margin-bottom:3px}
+.compact .set-item.sub{padding:5px 10px}
+.compact .card{padding:6px}
+.compact .privacy{margin-top:6px;padding:6px}
+.sheet-title{font-size:14px;font-weight:650;text-align:center}
+.sheet-sub{font-size:10.5px;color:var(--muted);text-align:center;margin:4px 0 12px}
+.option-list{margin-top:2px}
+.option-row{display:flex;align-items:center;gap:9px;background:#F7F9FC;border-radius:12px;padding:9px 11px;margin-bottom:5px;cursor:pointer}
+.option-row.sel{background:var(--brand-soft)}
+.option-row .grow{flex:1;min-width:0}
+.option-row b{display:block;font-size:12.5px;font-weight:600}
+.option-row span{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.option-row.sel b{color:var(--brand)}
+.option-check{width:16px;height:16px;color:var(--brand)}
+.sheet-note{font-size:10px;color:var(--muted);text-align:center;margin-top:10px}
+.reset-hero{text-align:center;padding:16px 0 6px}
+.reset-hero .tile{width:50px;height:50px;margin:0 auto 10px;background:var(--brand-soft);color:var(--brand)}
+.reset-hero h3{font-size:15px;margin:0 0 5px;font-weight:650}
+.reset-hero p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+.reset-info{background:#F7F9FC;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}
+.reset-info .step-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#566273;margin-bottom:9px}
+.reset-info .step-row:last-child{margin-bottom:0}
+.reset-info .step-row em{width:19px;height:19px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-style:normal;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
 
 /* 多任务场景 */
 .recents-wrap{margin-top:52px;border-top:1px solid var(--line);padding-top:34px}
@@ -173,23 +198,26 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 <div class="page">
   <header class="hero">
     <div>
-      <p class="eyebrow">提篮桥 · 隐私模式视觉稿 v1.0</p>
+      <p class="eyebrow">提篮桥 · 隐私模式视觉稿 v1.1</p>
       <h1>把「私」延伸到每一次进入与切换</h1>
-      <p class="lead">对应 PRD 20261202 的 P19–P23。沿用 v0.1 的浅色基调、品牌蓝和线性图标；新增设置开关、6 位密码设置与解锁、系统指纹提示、关闭验证，以及安卓多任务界面的内容遮挡效果。</p>
+      <p class="lead">对应 PRD v1.1 的 P19–P25。沿用 v0.1 的浅色基调、品牌蓝和线性图标；新增解锁宽限期设置、指纹重置密码流程，并保留设置开关、6 位密码、系统指纹提示、关闭验证与安卓多任务遮挡效果。</p>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--brand)"></i>主操作蓝</span>
       <span><i class="dot" style="background:var(--teal)"></i>隐私状态</span>
       <span><i class="dot" style="background:var(--exp)"></i>错误提示</span>
       <span><i class="dot" style="background:var(--amber)"></i>风险告知</span>
+      <span><i class="dot" style="background:var(--blue)"></i>宽限期</span>
     </div>
   </header>
 
   <div class="flow">
     <span class="flow-step"><b>1</b> 设置开启</span><span class="flow-arrow">›</span>
     <span class="flow-step"><b>2</b> 设定 6 位密码</span><span class="flow-arrow">›</span>
-    <span class="flow-step"><b>3</b> 进入需解锁</span><span class="flow-arrow">›</span>
-    <span class="flow-step"><b>4</b> 多任务隐藏内容</span>
+    <span class="flow-step"><b>3</b> 后台宽限期判断</span><span class="flow-arrow">›</span>
+    <span class="flow-step"><b>4</b> 密码 / 指纹解锁</span><span class="flow-arrow">›</span>
+    <span class="flow-step"><b>5</b> 多任务隐藏内容</span>
+    <span class="flow-extra"><svg class="ico sm"><use href="#i-fingerprint"/></svg> 忘记密码 → 指纹重置</span>
   </div>
 
   <div class="stage">
@@ -199,7 +227,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
       <div class="device"><div class="notch"></div>
         <div class="screen">
           <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
-          <div class="body">
+          <div class="body compact">
             <div class="screen-head"><h2>设置</h2><span style="font-size:11px;color:var(--muted)">v1.0.2</span></div>
             <div class="card" style="display:flex;align-items:center;gap:11px;background:#F7F9FC;padding:11px">
               <div class="avatar" style="width:38px;height:38px;border-radius:12px;font-size:16px">提</div>
@@ -218,13 +246,14 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
               <h3>偏好</h3>
               <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">主题模式</span><span class="tail">跟随系统 ›</span></div>
               <div class="set-item hl" id="privacy-row"><svg class="ico"><use href="#i-shield"/></svg>
-                <span class="grow"><span style="display:block;font-weight:600;color:var(--brand)">隐私模式</span><span style="display:block;font-size:10.5px;color:#6680C8;margin-top:2px">进入需验证 · 多任务隐藏内容</span></span>
+                <span class="grow"><span style="display:block;font-weight:600;color:var(--brand)">隐私模式</span><span style="display:block;font-size:10.5px;color:#6680C8;margin-top:2px">进入需验证 · 可设宽限期 · 多任务隐藏</span></span>
                 <span class="switch on" id="privacy-switch" role="switch" aria-checked="true" tabindex="0"><i></i></span>
               </div>
+              <div class="set-item sub"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow">解锁宽限期</span><span class="tail" id="grace-tail">30 秒 ›</span></div>
               <div class="set-item sub"><svg class="ico sm"><use href="#i-key"/></svg><span class="grow">修改隐私密码</span><span class="tail">›</span></div>
               <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">货币</span><span class="tail">人民币 ¥ ›</span></div>
             </div>
-            <div class="privacy"><svg class="ico"><use href="#i-shield"/></svg><div><b>纯本地运行</b><span>数据保存在你的手机里，隐私密码不会写入备份。</span></div></div>
+            <div class="privacy"><svg class="ico"><use href="#i-shield"/></svg><div><b>纯本地运行</b><span>密码不会写入备份；忘记密码可用系统指纹重置。</span></div></div>
           </div>
           <div class="nav">
             <div class="nav-item"><svg class="ico"><use href="#i-home"/></svg>首页</div>
@@ -236,7 +265,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
           <div class="demo-msg" id="settings-msg">演示：关闭开关需先通过密码或指纹验证</div>
         </div>
       </div>
-      <div class="caption"><b>P19 设置 · 隐私模式</b><span>开关位于「偏好」分组；开启后显示「修改隐私密码」入口</span></div>
+      <div class="caption"><b>P19 设置 · 隐私模式</b><span>开关位于「偏好」分组；开启后显示「解锁宽限期」与「修改隐私密码」入口</span></div>
     </div>
 
     <!-- P20 设置隐私密码 -->
@@ -256,12 +285,12 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
             <div class="pin-label" style="margin-top:18px"><span>再输入一次</span><b id="pin-match" style="color:var(--muted)">已输入 4 / 6</b></div>
             <div class="pin-dots" id="pin-b"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
             <button class="primary" style="margin-top:22px" disabled><svg class="ico sm"><use href="#i-check"/></svg> 确认并开启隐私模式</button>
-            <div class="warn-card"><svg class="ico"><use href="#i-warning"/></svg><div><b>本应用不提供密码找回</b><span>忘记密码只能清除 App 数据并从备份恢复，清除前的本地数据会丢失。</span></div></div>
+            <div class="warn-card"><svg class="ico"><use href="#i-warning"/></svg><div><b>请记住密码</b><span>忘记时可在解锁页点「忘记密码？」，通过系统指纹验证后重设，不会丢失本地数据。</span></div></div>
             <div class="note">两次输入一致、且非全相同数字后方可提交</div>
           </div>
         </div>
       </div>
-      <div class="caption"><b>P20 设置隐私密码（可交互）</b><span>点击下方数字键可体验圆点输入与确认按钮状态</span></div>
+      <div class="caption"><b>P20 设置隐私密码（可交互）</b><span>同页复用为重置模式；点击下方数字键可体验圆点输入状态</span></div>
     </div>
 
     <!-- P21 解锁页 -->
@@ -360,6 +389,102 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
       <div class="caption"><b>P22 关闭验证弹窗</b><span>取消或验证失败时，开关保持开启，密码凭据保留</span></div>
     </div>
 
+    <!-- P24 解锁宽限期 -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body" style="position:relative;padding:0">
+            <div style="padding:14px;opacity:.4">
+              <div class="screen-head"><h2>设置</h2></div>
+              <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">主题模式</span><span class="tail">跟随系统 ›</span></div>
+              <div class="set-item hl"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">隐私模式</span><span class="switch on"><i></i></span></div>
+              <div class="set-item sub"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow">解锁宽限期</span><span class="tail" id="grace-sheet-tail">30 秒 ›</span></div>
+            </div>
+            <div class="scrim"></div>
+            <div class="sheet" id="grace-sheet">
+              <div class="sheet-bar"></div>
+              <div class="sheet-title">解锁宽限期</div>
+              <div class="sheet-sub">后台返回时，多久内无需重新解锁</div>
+              <div class="option-list">
+                <div class="option-row" data-grace="立即"><svg class="ico sm"><use href="#i-lock"/></svg><span class="grow"><b>立即</b><span>任何后台返回都需解锁</span></span><svg class="ico option-check" style="visibility:hidden"><use href="#i-check"/></svg></div>
+                <div class="option-row sel" data-grace="30 秒"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow"><b>30 秒 · 默认</b><span>短时切换免解锁</span></span><svg class="ico option-check"><use href="#i-check"/></svg></div>
+                <div class="option-row" data-grace="1 分钟"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow"><b>1 分钟</b><span>短暂离开免解锁</span></span><svg class="ico option-check" style="visibility:hidden"><use href="#i-check"/></svg></div>
+                <div class="option-row" data-grace="3 分钟"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow"><b>3 分钟</b><span>较长时间免解锁</span></span><svg class="ico option-check" style="visibility:hidden"><use href="#i-check"/></svg></div>
+                <div class="option-row" data-grace="5 分钟"><svg class="ico sm"><use href="#i-check"/></svg><span class="grow"><b>5 分钟 · 上限</b><span>最长可设置的宽限期</span></span><svg class="ico option-check" style="visibility:hidden"><use href="#i-check"/></svg></div>
+              </div>
+              <div class="sheet-note">冷启动始终需要解锁 · 宽限期上限 5 分钟</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="nav-item"><svg class="ico"><use href="#i-home"/></svg>首页</div>
+            <div class="nav-item"><svg class="ico"><use href="#i-list"/></svg>明细</div>
+            <div class="nav-add"><svg class="ico lg"><use href="#i-plus"/></svg></div>
+            <div class="nav-item"><svg class="ico"><use href="#i-chart"/></svg>报表</div>
+            <div class="nav-item on"><svg class="ico"><use href="#i-settings"/></svg>设置</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>P24 解锁宽限期（可交互）</b><span>单选即时生效；冷启动不受宽限期影响，多任务遮挡始终生效</span></div>
+    </div>
+
+    <!-- P25 指纹重置密码 -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body">
+            <div class="screen-head" style="height:42px"><button class="icon-btn" style="width:30px;height:30px"><svg class="ico sm"><use href="#i-back"/></svg></button><h2 style="font-size:15px">忘记密码？</h2><div style="width:30px"></div></div>
+            <div class="reset-hero">
+              <div class="tile"><svg class="ico lg"><use href="#i-fingerprint"/></svg></div>
+              <h3>用指纹重置密码</h3>
+              <p>验证身份后设置新的 6 位密码，无需输入旧密码</p>
+            </div>
+            <div class="reset-info">
+              <div class="step-row"><em>1</em>系统指纹验证身份</div>
+              <div class="step-row"><em>2</em>设置并确认新密码</div>
+              <div class="step-row"><em>3</em>自动解锁并回到原页面</div>
+            </div>
+            <button class="fp-btn" id="reset-fp"><svg class="ico"><use href="#i-fingerprint"/></svg> 验证指纹，重置密码</button>
+            <button class="link-btn" id="reset-back">返回解锁页</button>
+            <div class="warn-card"><svg class="ico"><use href="#i-warning"/></svg><div><b>设备不支持指纹时无法重置</b><span>未录入指纹或系统已锁定时，请等待系统解锁，或从备份恢复数据。</span></div></div>
+          </div>
+          <div class="bio" id="reset-bio">
+            <div class="bio-fp"><svg class="ico"><use href="#i-fingerprint"/></svg></div>
+            <b>验证身份以重置密码</b>
+            <span>用于重置隐私密码</span>
+            <button id="reset-bio-cancel">取消</button>
+          </div>
+          <div class="demo-msg" id="reset-msg">演示：验证通过 → 设置新密码 → 自动解锁</div>
+        </div>
+      </div>
+      <div class="caption"><b>P25 指纹重置密码（可交互）</b><span>系统弹窗负向按钮为「取消」，不提供「使用密码」选项</span></div>
+    </div>
+
+    <!-- P20 重置模式 -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body">
+            <div class="screen-head" style="height:42px"><button class="icon-btn" style="width:30px;height:30px"><svg class="ico sm"><use href="#i-back"/></svg></button><h2 style="font-size:15px">设置新密码</h2><div style="width:30px"></div></div>
+            <div class="lock-hero" style="padding:14px 0 4px">
+              <div class="tile" style="margin:0 auto;width:46px;height:46px;background:var(--teal-bg);color:var(--teal)"><svg class="ico lg"><use href="#i-fingerprint"/></svg></div>
+              <h3 style="margin-top:12px">指纹验证通过</h3>
+              <p>请设置新的 6 位密码，旧密码将立即失效</p>
+            </div>
+            <div class="pin-label"><span>输入新密码</span><b>6 位数字</b></div>
+            <div class="pin-dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+            <div class="pin-label" style="margin-top:18px"><span>再输入一次</span><b style="color:var(--inc)">两次输入一致</b></div>
+            <div class="pin-dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+            <button class="primary" style="margin-top:22px"><svg class="ico sm"><use href="#i-check"/></svg> 确认重置并解锁</button>
+            <div class="privacy"><svg class="ico"><use href="#i-shield"/></svg><div><b>重置不会关闭隐私模式</b><span>宽限期设置不变；成功后自动解锁并回到原页面。</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>P20 · 重置模式</b><span>由 P25 指纹验证通过后进入，校验规则与首次设置相同</span></div>
+    </div>
+
   </div>
 
   <!-- P23 多任务遮挡 -->
@@ -398,7 +523,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
         <ul>
           <li>前台使用 <code>FLAG_SECURE</code>：禁止截图与录屏。</li>
           <li>退到后台前覆盖中性遮罩，确保系统生成的多任务快照只有遮挡封面。</li>
-          <li>点击卡片回到 App 时进入 P21 解锁页，未验证前业务页不可见。</li>
+          <li>点击卡片回到 App 时按宽限期判定：超期进入 P21，宽限期内直接恢复；遮挡快照始终生效。</li>
           <li>原生 Android 可能显示系统自绘的空白/隐私卡片；部分国产 ROM 会显示系统自己的「内容已隐藏」卡片。</li>
           <li>App 承诺的是「业务内容不泄露」，不承诺与支付宝逐像素一致。</li>
         </ul>
@@ -407,7 +532,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
   </section>
 
   <div class="footer">
-    <b>设计说明</b> · 本稿对应 `docs/20261202/PRD.md` 的 P19–P23，沿用 v0.1 的 300×646 设备框与配色变量。密码输入统一为 6 位圆点，错误态用红色仅提示剩余次数；指纹为系统 BiometricPrompt 弹窗，App 不自绘指纹识别动画。标注「可交互」的页面可直接点击体验。多任务场景为效果示意，不同 ROM 的系统卡片外观以实测为准。
+    <b>设计说明</b> · 本稿对应 `docs/20261202/PRD.md` v1.1 的 P19–P25，沿用 v0.1 的 300×646 设备框与配色变量。v1.1 新增解锁宽限期（默认 30 秒、上限 5 分钟）与指纹重置密码流程：冷启动始终解锁、后台返回按宽限期判定，忘记密码经系统 BiometricPrompt 验证后重设。密码输入统一为 6 位圆点，错误态用红色仅提示剩余次数；App 不自绘指纹识别动画。标注「可交互」的页面可直接点击体验。多任务场景为效果示意，不同 ROM 的系统卡片外观以实测为准。
   </div>
 </div>
 
@@ -465,9 +590,37 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
   document.getElementById('fp-open').addEventListener('click', function(){ bio.classList.add('show'); });
   document.getElementById('bio-close').addEventListener('click', function(){ bio.classList.remove('show'); });
   document.getElementById('forget-btn').addEventListener('click', function(){
-    lockMsg.textContent = '演示：无账号、无法找回，需清除数据后从备份恢复';
+    lockMsg.textContent = '演示：进入 P25，通过系统指纹验证后重设密码';
     lockMsg.classList.add('show');
     setTimeout(function(){ lockMsg.classList.remove('show'); }, 2400);
+  });
+
+  const graceTail = document.getElementById('grace-tail');
+  const sheetTail = document.getElementById('grace-sheet-tail');
+  document.querySelectorAll('#grace-sheet .option-row').forEach(function(row){
+    row.addEventListener('click', function(){
+      document.querySelectorAll('#grace-sheet .option-row').forEach(function(r){
+        r.classList.remove('sel');
+        const chk = r.querySelector('.option-check');
+        if(chk) chk.style.visibility = 'hidden';
+      });
+      row.classList.add('sel');
+      const chk = row.querySelector('.option-check');
+      if(chk) chk.style.visibility = 'visible';
+      const value = row.getAttribute('data-grace');
+      graceTail.textContent = value + ' ›';
+      sheetTail.textContent = value + ' ›';
+    });
+  });
+
+  const resetBio = document.getElementById('reset-bio');
+  const resetMsg = document.getElementById('reset-msg');
+  document.getElementById('reset-fp').addEventListener('click', function(){ resetBio.classList.add('show'); });
+  document.getElementById('reset-bio-cancel').addEventListener('click', function(){ resetBio.classList.remove('show'); });
+  document.getElementById('reset-back').addEventListener('click', function(){
+    resetMsg.textContent = '演示：返回解锁页，原密码保持不变';
+    resetMsg.classList.add('show');
+    setTimeout(function(){ resetMsg.classList.remove('show'); }, 1800);
   });
 })();
 </script>
