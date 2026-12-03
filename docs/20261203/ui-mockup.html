@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提篮桥 · 月度预算视觉稿 v1.0</title>
+<title>提篮桥 · 月度预算视觉稿 v1.1</title>
 <style>
 :root{
   --bg:#F4F6FA; --card:#FFFFFF; --ink:#18212F; --muted:#8792A2; --line:#E8ECF2;
@@ -215,9 +215,9 @@ table.matrix td b{font-weight:600}
 <div class="page">
   <header class="hero">
     <div>
-      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.0</p>
+      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.1</p>
       <h1>给每个月一条看得见的线</h1>
-      <p class="lead">对应 PRD v1.0 的 P27–P30。沿用现有浅色基调、品牌蓝、16 圆角卡片与线性图标；首页在结余卡下方新增预算区，覆盖未设置、正常、接近上限、已超支四种状态，并给出预算设置、清除确认与设置页入口。</p>
+      <p class="lead">对应 PRD v1.1 的 P27–P30。沿用现有浅色基调、品牌蓝、16 圆角卡片与线性图标；首页在结余卡下方新增预算区，按自然月独立设置，覆盖未设置、正常、接近上限、刚好用完、已超支五种状态，并给出预算设置、清除确认与设置页入口。</p>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--brand)"></i>品牌蓝 · 正常</span>
@@ -233,7 +233,7 @@ table.matrix td b{font-weight:600}
     <span class="flow-step"><b>3</b> 首页显示进度</span><span class="flow-arrow">›</span>
     <span class="flow-step"><b>4</b> 80% 转琥珀</span><span class="flow-arrow">›</span>
     <span class="flow-step"><b>5</b> 超支转红</span>
-    <span class="flow-extra"><svg class="ico sm"><use href="#i-target"/></svg> 一个额度，每月沿用</span>
+    <span class="flow-extra"><svg class="ico sm"><use href="#i-target"/></svg> 每月独立 · 键为 yyyy-MM</span>
   </div>
 
   <div class="stage">
@@ -289,7 +289,7 @@ table.matrix td b{font-weight:600}
           <div class="demo-msg" id="empty-msg">点击后打开预算设置弹层</div>
         </div>
       </div>
-      <div class="caption"><b>P27 · 未设置预算</b><span>结余卡下方为虚线引导卡，不展示任何金额与进度；整卡可点击</span></div>
+      <div class="caption"><b>P27 · 未设置预算</b><span>结余卡下方为虚线引导卡；该月无记录时展示，次年 1 月同样从未设置开始</span></div>
     </div>
 
     <!-- P27-2 正常 -->
@@ -539,7 +539,7 @@ table.matrix td b{font-weight:600}
             </div>
             <div class="sheet-sub">2026年12月 · 只统计支出</div>
             <div class="amount-box">
-              <div class="amount-label">每月预算</div>
+              <div class="amount-label">本月预算</div>
               <div class="amount-value"><span>¥</span><b id="sheet-amount">3,000.00</b><i class="caret"></i></div>
               <div class="amount-hint">0.01 – 9,999,999.99</div>
             </div>
@@ -549,7 +549,7 @@ table.matrix td b{font-weight:600}
               <button class="quick-chip sel" data-amount="3,000.00">3,000</button>
               <button class="quick-chip" data-amount="5,000.00">5,000</button>
             </div>
-            <div class="sheet-note"><svg class="ico"><use href="#i-info"/></svg><span>每月沿用此额度，月初自动重置已用金额；修改不影响已记录流水。</span></div>
+            <div class="sheet-note"><svg class="ico"><use href="#i-info"/></svg><span>仅对 2026年12月生效，不会沿用到其他月份；修改不影响已记录流水。</span></div>
             <button class="primary" id="save-budget">保存</button>
             <button class="clear-link">清除预算</button>
           </div>
@@ -589,7 +589,7 @@ table.matrix td b{font-weight:600}
           <div class="dialog">
             <div class="warn-ico"><svg class="ico lg"><use href="#i-trash"/></svg></div>
             <h3>清除预算？</h3>
-            <p>清除后首页不再显示预算进度，已有流水不受影响。</p>
+            <p>清除后本月首页不再显示预算进度，已有流水与其他月份不受影响。</p>
             <div class="dialog-btns"><button>取消</button><button class="danger">清除</button></div>
           </div>
         </div>
@@ -620,7 +620,7 @@ table.matrix td b{font-weight:600}
             <div class="set-group">
               <h3>偏好</h3>
               <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">主题模式</span><span class="tail">跟随系统 ›</span></div>
-              <div class="set-item hl"><svg class="ico"><use href="#i-target"/></svg><span class="grow">每月预算</span><span class="tail" style="color:var(--brand);font-weight:600">¥3,000.00 ›</span></div>
+              <div class="set-item hl"><svg class="ico"><use href="#i-target"/></svg><span class="grow">本月预算</span><span class="tail" style="color:var(--brand);font-weight:600">¥3,000.00 ›</span></div>
               <div class="set-item"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">隐私模式</span><span class="switch"><i></i></span></div>
               <div class="set-item"><svg class="ico"><use href="#i-wallet"/></svg><span class="grow">货币</span><span class="tail">人民币 ¥ ›</span></div>
             </div>
@@ -638,7 +638,7 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P30 · 设置 · 每月预算</b><span>位于「偏好」分组、主题模式之后；右侧显示当前额度，未设置时显示「未设置」</span></div>
+      <div class="caption"><b>P30 · 设置 · 本月预算</b><span>位于「偏好」分组、主题模式之后；右侧显示当月额度，未设置时显示「未设置」</span></div>
     </div>
 
   </div>
@@ -658,7 +658,7 @@ table.matrix td b{font-weight:600}
       <tbody>
         <tr>
           <td><span class="tag unset"><i class="dot" style="background:#AEB9C8"></i>未设置</span></td>
-          <td>本地无预算配置</td>
+          <td>该月无预算记录</td>
           <td>不显示</td>
           <td>—</td><td>—</td>
           <td>设置本月预算 / 给这个月定个花钱上限</td>
@@ -696,8 +696,8 @@ table.matrix td b{font-weight:600}
         <p>已用金额 = 当月 <code>type = expense</code> 且未删除的流水之和。收入、报销不冲减预算；软删除的流水立即释放额度。</p>
       </div>
       <div class="rule">
-        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-target"/></svg>一个额度，每月沿用</h3>
-        <p>预算存为单一额度，月初已用归零、额度保留；上月超支不结转、不扣减下月额度。单月独立额度列入后续迭代。</p>
+        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-target"/></svg>按年月独立，不跨年复用</h3>
+        <p>每月一条 <code>yyyy-MM</code> 记录，设置只影响该月；未设置的月份显示引导卡，不自动沿用上月。2026-01 与 2027-01 是两条互不影响的记录。</p>
       </div>
       <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-warning"/></svg>不打断，不通知</h3>
@@ -705,14 +705,14 @@ table.matrix td b{font-weight:600}
       </div>
       <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-up"/></svg>随备份迁移</h3>
-        <p>导出写入 <code>data.settings.budgetCents</code>；导入时存在且合法则恢复，缺失则保留本地值；旧备份不受影响。</p>
+        <p>导出写入 <code>data.settings.budgets</code> 的 <code>yyyy-MM</code> 映射；导入按月份合并，同月覆盖、缺失保留，旧备份不受影响。</p>
       </div>
     </div>
   </section>
 
   <div class="footer">
-    <b>提篮桥 · 月度预算视觉稿 v1.0</b>　对应 <code>docs/20261203/PRD.md</code> v1.0 · P27–P30<br>
-    颜色沿用 <code>#3B6EF6</code> 品牌蓝、<code>#E24B4A</code> 支出红、<code>#BA7517</code> 琥珀；金额使用等宽数字，深色模式取对应语义色。
+    <b>提篮桥 · 月度预算视觉稿 v1.1</b>　对应 <code>docs/20261203/PRD.md</code> v1.1 · P27–P30<br>
+    预算按自然月独立存储，键为 <code>yyyy-MM</code>；颜色沿用 <code>#3B6EF6</code> 品牌蓝、<code>#E24B4A</code> 支出红、<code>#BA7517</code> 琥珀；金额使用等宽数字，深色模式取对应语义色。
   </div>
 </div>
 
