@@ -215,7 +215,9 @@ class AppDatabase {
     }
     final sql = StringBuffer('SELECT * FROM categories');
     if (where.isNotEmpty) sql.write(' WHERE ${where.join(' AND ')}');
-    sql.write(' ORDER BY sort_order ASC');
+    // sort_order 由拖动排序写入，同一类型内通常唯一；出现重复值时用创建时间
+    // 与 ID 兜底，保证界面顺序与导出顺序一致且可复现。
+    sql.write(' ORDER BY sort_order ASC, datetime(created_at) ASC, id ASC');
     final rows = await db.rawQuery(sql.toString(), args);
     return rows
         .map((row) => CategoryRecord.fromRow(Map<String, dynamic>.from(row)))

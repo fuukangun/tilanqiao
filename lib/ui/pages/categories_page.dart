@@ -92,8 +92,16 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
       }
     }
 
+    // 与数据库 ORDER BY 保持一致：sort_order 重复时按创建时间、ID 兜底，
+    // 避免 List.sort 不稳定导致界面顺序与导出顺序不一致。
     final items = categories.where((item) => item.type == _type).toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      ..sort((a, b) {
+        final byOrder = a.sortOrder.compareTo(b.sortOrder);
+        if (byOrder != 0) return byOrder;
+        final byCreated = a.createdAt.compareTo(b.createdAt);
+        if (byCreated != 0) return byCreated;
+        return a.id.compareTo(b.id);
+      });
 
     return Scaffold(
       backgroundColor: palette.bg,

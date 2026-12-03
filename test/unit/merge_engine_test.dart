@@ -99,6 +99,115 @@ void main() {
     expect(second.updated, 0);
   });
 
+  group('预设分类与备份中的排序', () {
+    // 导出时刻：用户已把「红包」拖到「其他」之前。
+    const exportAt = '2026-12-02T22:11:06.925346+08:00';
+    // 安装时刻：新装 App 时预设被播种，时间戳晚于备份。
+    const installAt = '2026-12-03T08:00:00.000000+08:00';
+
+    CategoryRecord cat({
+      required String id,
+      required String name,
+      required int sortOrder,
+      required String updatedAt,
+      String icon = 'dots',
+      String color = '#888780',
+      String? deletedAt,
+    }) {
+      return CategoryRecord(
+        id: id,
+        name: name,
+        type: 'expense',
+        icon: icon,
+        color: color,
+        sortOrder: sortOrder,
+        createdAt: updatedAt,
+        updatedAt: updatedAt,
+        deletedAt: deletedAt,
+      );
+    }
+
+    test('全新安装后导入：预设分类应接受备份中的排序', () {
+      final localPresets = [
+        cat(
+          id: 'exp_hotel',
+          name: '酒店',
+          icon: 'bed',
+          color: '#D4537E',
+          sortOrder: 7,
+          updatedAt: installAt,
+        ),
+        cat(id: 'exp_other', name: '其他', sortOrder: 8, updatedAt: installAt),
+      ];
+      final incoming = BackupData(
+        categories: [
+          cat(
+            id: 'exp_hotel',
+            name: '酒店',
+            icon: 'bed',
+            color: '#D4537E',
+            sortOrder: 7,
+            updatedAt: exportAt,
+          ),
+          cat(
+            id: 'exp_1796220664281566',
+            name: '红包',
+            sortOrder: 8,
+            updatedAt: exportAt,
+          ),
+          cat(id: 'exp_other', name: '其他', sortOrder: 9, updatedAt: exportAt),
+        ],
+        transactions: const [],
+        settings: const {},
+      );
+
+      final result = mergeBackup(
+        localTransactions: const [],
+        localCategories: localPresets,
+        incoming: incoming,
+      );
+
+      final other =
+          result.categories.firstWhere((item) => item.id == 'exp_other');
+      expect(other.sortOrder, 9, reason: '备份里「其他」已排到「红包」之后');
+      final ids = result.categories.map((item) => item.id).toList();
+      expect(
+        ids.indexOf('exp_1796220664281566') < ids.indexOf('exp_other'),
+        isTrue,
+        reason: '「红包」应排在「其他」之前',
+      );
+    });
+
+    test('本机改过的预设分类不被较旧的备份覆盖', () {
+      final localCategories = [
+        cat(
+          id: 'exp_other',
+          name: '其他支出',
+          sortOrder: 9,
+          updatedAt: '2026-12-03T09:00:00.000000+08:00',
+        ),
+      ];
+      final incoming = BackupData(
+        categories: [
+          cat(id: 'exp_other', name: '其他', sortOrder: 8, updatedAt: exportAt),
+        ],
+        transactions: const [],
+        settings: const {},
+      );
+
+      final result = mergeBackup(
+        localTransactions: const [],
+        localCategories: localCategories,
+        incoming: incoming,
+      );
+
+      final other =
+          result.categories.firstWhere((item) => item.id == 'exp_other');
+      expect(other.name, '其他支出');
+      expect(other.sortOrder, 9);
+    });
+  });
+
   test('墓碑记录可正确同步删除状态', () {
     final incoming = BackupData(
       categories: localCategories,

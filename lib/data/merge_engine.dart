@@ -1,3 +1,4 @@
+import '../core/constants.dart';
 import 'models.dart';
 
 class MergeResult {
@@ -14,6 +15,36 @@ class MergeResult {
     required this.updated,
     required this.skipped,
   });
+}
+
+/// 判断本地记录是否仍是预设分类的「出厂状态」：名称、类型、图标、颜色、
+/// 排序全部与 [presetCategories] 一致且未被删除。
+///
+/// 新装 App 时预设由 `_seedPresets()` 以安装时刻的 `updated_at` 写入，这个
+/// 时间戳必然晚于任何历史备份。若合并只按 `updated_at` 比较，备份里对预设
+/// 分类的排序（用户拖动过）与改名会被静默丢弃——表现为「导入后顺序还原不了」。
+/// 出厂状态说明本机没有用户编辑，此时应让备份中的记录胜出。
+bool _isPristinePreset(CategoryRecord local) {
+  if (local.isDeleted) return false;
+  for (final preset in presetCategories) {
+    if (preset['id'] != local.id) continue;
+    return local.type == preset['type'] &&
+        local.name == preset['name'] &&
+        local.icon == preset['icon'] &&
+        local.color == preset['color'] &&
+        local.sortOrder == preset['sortOrder'];
+  }
+  return false;
+}
+
+/// 分类排序：`sortOrder` 唯一时行为确定；出现重复值时用创建时间与 ID 兜底，
+/// 避免 Dart 的不稳定排序让同一份数据每次写库顺序不同。
+int _compareCategories(CategoryRecord a, CategoryRecord b) {
+  final byOrder = a.sortOrder.compareTo(b.sortOrder);
+  if (byOrder != 0) return byOrder;
+  final byCreated = a.createdAt.compareTo(b.createdAt);
+  if (byCreated != 0) return byCreated;
+  return a.id.compareTo(b.id);
 }
 
 MergeResult mergeBackup({
@@ -57,6 +88,11 @@ MergeResult mergeBackup({
       categoryMap[item.id] = item;
       continue;
     }
+    // 本机仍是出厂预设，视为没有用户编辑，直接接受备份中的版本（含排序）。
+    if (!item.isDeleted && _isPristinePreset(local)) {
+      categoryMap[item.id] = item;
+      continue;
+    }
     final comparison = local.updatedAt.compareTo(item.updatedAt);
     if (comparison < 0) {
       categoryMap[item.id] = item;
@@ -67,8 +103,7 @@ MergeResult mergeBackup({
 
   final transactions = transactionMap.values.toList()
     ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
-  final categories = categoryMap.values.toList()
-    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  final categories = categoryMap.values.toList()..sort(_compareCategories);
 
   return MergeResult(
     transactions: transactions,
