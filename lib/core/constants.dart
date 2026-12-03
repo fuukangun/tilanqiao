@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 const String appName = '提篮桥';
-const String appVersion = '1.5.1';
+const String appVersion = '1.5.2';
 
 /// 发布版本日期，展示在「关于」页版本号后面。
 /// 每次出包改版本号时同步改这里。
