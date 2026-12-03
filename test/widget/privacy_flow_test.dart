@@ -171,6 +171,30 @@ void main() {
     expect(find.text('隐私模式'), findsOneWidget, reason: '应回到设置页');
   });
 
+  testWidgets('弱密码在第一次输入就被拦截，不必等确认步', (tester) async {
+    final harness = _Harness();
+    addTearDown(harness.dispose);
+    await _pumpApp(tester, harness);
+
+    await tester.tap(find.text('隐私模式'));
+    await tester.pumpAndSettle();
+    expect(find.text('输入 6 位密码'), findsOneWidget);
+
+    await _enterPin(tester, '111111');
+    expect(find.text('请勿使用 6 位相同数字'), findsOneWidget);
+    expect(find.text('再输入一次'), findsNothing, reason: '弱密码不应进入确认步');
+    expect(find.text('输入 6 位密码'), findsOneWidget);
+    expect(harness.repository.enabled, isFalse);
+    expect(harness.repository.pin, isNull);
+
+    // 拦截后继续输入合法密码，仍可正常走完两步。
+    await _enterPin(tester, '135790');
+    expect(find.text('再输入一次'), findsOneWidget);
+    await _enterPin(tester, '135790');
+    await _settleRoute(tester);
+    expect(harness.repository.pin, '135790');
+  });
+
   testWidgets('修改密码：设置完新密码回到设置页', (tester) async {
     final harness = _Harness(
       repository: _FakePrivacyRepository(enabled: true, pin: '135790'),

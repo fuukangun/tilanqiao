@@ -46,6 +46,11 @@ class _PrivacyPinPageState extends ConsumerState<PrivacyPinPage> {
         PinPageMode.reset => '指纹验证通过，请设置新的 6 位密码',
       };
 
+  /// 底部提示的第二行：说明密码存放方式，随模式变化。
+  String get _hint => widget.mode == PinPageMode.reset
+      ? '重置只覆盖密码，不会关闭隐私模式，也不影响宽限期与账目数据。'
+      : '密码只保存在本机；忘记时可在解锁页用系统指纹重置。';
+
   void _onKey(String key) {
     if (_saving) return;
     if (key == 'back') {
@@ -69,6 +74,14 @@ class _PrivacyPinPageState extends ConsumerState<PrivacyPinPage> {
 
   Future<void> _complete(String pin) async {
     if (_step == 0) {
+      // 弱密码在第一次输入就拦下：否则要等确认步输满 12 位才被退回第一步。
+      if (isWeakPin(pin)) {
+        setState(() {
+          _error = '请勿使用 6 位相同数字';
+          _current = '';
+        });
+        return;
+      }
       setState(() {
         _first = pin;
         _current = '';
@@ -87,6 +100,7 @@ class _PrivacyPinPageState extends ConsumerState<PrivacyPinPage> {
       return;
     }
 
+    // 兜底：第一步已拦截弱密码，正常不会走到这里。
     if (isWeakPin(pin)) {
       setState(() {
         _error = '请勿使用 6 位相同数字';
@@ -242,9 +256,7 @@ class _PrivacyPinPageState extends ConsumerState<PrivacyPinPage> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                widget.mode == PinPageMode.reset
-                                    ? '重置只覆盖密码，不会关闭隐私模式，也不影响宽限期与账目数据。'
-                                    : '密码只保存在本机；忘记时可在解锁页用系统指纹重置。',
+                                '密码为 6 位数字，不能全部相同。\n$_hint',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   height: 1.55,
