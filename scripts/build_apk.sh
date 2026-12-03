@@ -17,10 +17,23 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# 项目使用隔离工具链，不依赖系统 Flutter / JDK / SDK。
-export PATH="$HOME/.tilanqiao-build-tools/flutter/bin:$PATH"
-export JAVA_HOME="$HOME/.tilanqiao-build-tools/jdk17/Contents/Home"
-export ANDROID_HOME="$HOME/.tilanqiao-build-tools/android-sdk"
+# 本项目在作者机器上使用隔离工具链，不依赖系统 Flutter / JDK / SDK。
+# 别人 clone 后通常没有这套目录，此时回落到系统已装的 flutter。
+TOOLS="$HOME/.tilanqiao-build-tools"
+if [ -d "$TOOLS/flutter/bin" ]; then
+  export PATH="$TOOLS/flutter/bin:$PATH"
+fi
+if [ -d "$TOOLS/jdk17/Contents/Home" ]; then
+  export JAVA_HOME="$TOOLS/jdk17/Contents/Home"
+fi
+if [ -d "$TOOLS/android-sdk" ]; then
+  export ANDROID_HOME="$TOOLS/android-sdk"
+fi
+
+if ! command -v flutter >/dev/null 2>&1; then
+  echo "错误：找不到 flutter，请先安装 Flutter 3.50+ 并加入 PATH" >&2
+  exit 1
+fi
 
 VERSION="$(
   grep -E '^version:' pubspec.yaml \
