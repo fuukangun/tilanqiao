@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/constants.dart';
+import 'core/formatters.dart';
 import 'router/app_router.dart';
 import 'state/app_providers.dart';
 import 'state/privacy_providers.dart';
@@ -41,6 +42,22 @@ class _TilanqiaoAppState extends ConsumerState<TilanqiaoApp>
       if (!controller.locked) {
         ref.read(privacyRepositoryProvider).hideCover();
       }
+      _syncCurrentMonth();
+    }
+  }
+
+  /// 回前台时先物化当月预算，再切月份键，保证首页切到新月份时
+  /// 已经有记录（若配了默认预算），不会闪一下「未设置」。
+  Future<void> _syncCurrentMonth() async {
+    final key = formatMonthKey(DateTime.now());
+    try {
+      await ref.read(repositoryProvider).ensureMonthBudget(key);
+    } catch (_) {
+      // 物化失败不阻塞回前台，下次再试
+    }
+    if (!mounted) return;
+    if (ref.read(currentMonthKeyProvider) != key) {
+      ref.read(currentMonthKeyProvider.notifier).state = key;
     }
   }
 

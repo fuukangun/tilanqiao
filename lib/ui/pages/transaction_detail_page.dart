@@ -11,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../dialogs/app_dialogs.dart';
 import '../sheets/datetime_sheet.dart';
 import '../widgets/category_tile.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/common_widgets.dart';
 
 /// P05 流水详情 / P06 编辑（在详情页内切换，以视觉稿为准）。
@@ -117,9 +118,7 @@ class _TransactionDetailPageState extends ConsumerState<TransactionDetailPage> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message);
   }
 
   @override
@@ -449,6 +448,8 @@ class _TransactionDetailPageState extends ConsumerState<TransactionDetailPage> {
         ),
       ),
       CategoryGrid(
+        // 换类型时整棵子树重建，让网格内部滚动回到顶部。
+        key: ValueKey(_type),
         categories: visibleCategories,
         selectedId: _categoryId,
         onSelected: (id) => setState(() => _categoryId = id),

@@ -29,6 +29,8 @@ const List<String> _iconOptions = [
   'star',
   'trend',
   'receipt',
+  'shield',
+  'phone',
   'dots',
 ];
 

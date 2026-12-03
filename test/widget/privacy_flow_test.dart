@@ -79,8 +79,8 @@ class _Harness {
         privacyInitialSnapshotProvider
             .overrideWithValue(this.repository.snapshot),
         categoriesProvider.overrideWith((ref) async => <CategoryRecord>[]),
-        // 单例 notifier 不随容器销毁，否则第二个用例会拿到已 dispose 的实例。
-        dbChangesProvider.overrideWith((ref) => DbChangeNotifier()),
+        // dbChangesProvider 已改为容器内自建中继，销毁时只摘监听、
+        // 不会 dispose 全局单例，所以这里不需要再覆盖。
       ],
     );
     router = container.read(routerProvider);

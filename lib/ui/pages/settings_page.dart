@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants.dart';
+import '../../core/formatters.dart';
 import '../../state/app_providers.dart';
 import '../../state/privacy_providers.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/app_dialogs.dart';
 import '../dialogs/privacy_dialogs.dart';
+import '../sheets/budget_sheet.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/common_widgets.dart';
 
 /// P09 设置：分类管理、备份导入导出、主题与隐私说明。
@@ -113,9 +116,36 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message);
+  }
+
+  /// P31 默认每月预算：保存时若本月尚无记录，会在同一事务里生成当月快照，
+  /// 因此提示文案要区分「本月被同步设置」与「本月保持不变」。
+  Future<void> _editDefaultBudget(BuildContext context, WidgetRef ref) async {
+    final repository = ref.read(repositoryProvider);
+    final current = ref.read(defaultBudgetProvider).asData?.value;
+
+    final result = await showBudgetSheet(
+      context,
+      mode: BudgetSheetMode.defaultBudget,
+      initialCents: current,
+    );
+    if (result == null) return;
+
+    if (result.cleared) {
+      await repository.clearDefaultBudget();
+      if (!context.mounted) return;
+      _toast(context, '已清除默认每月预算');
+      return;
+    }
+
+    final generated = await repository.saveDefaultBudget(result.amountCents);
+    if (!context.mounted) return;
+    final amount = '¥${formatCents(result.amountCents!)}';
+    _toast(
+      context,
+      generated ? '默认预算已保存，本月预算已设为 $amount' : '默认预算已更新，本月预算保持不变',
+    );
   }
 
   Future<void> _togglePrivacy(
@@ -324,6 +354,7 @@ class SettingsPage extends ConsumerWidget {
     final categories = ref.watch(categoriesProvider).asData?.value ?? [];
     final themeMode = ref.watch(themeModeProvider);
     final privacy = ref.watch(privacyControllerProvider);
+    final defaultBudgetCents = ref.watch(defaultBudgetProvider).asData?.value;
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -430,6 +461,17 @@ class SettingsPage extends ConsumerWidget {
                   tail: _themeLabel(themeMode),
                   palette: palette,
                   onTap: () => _pickTheme(context, ref),
+                ),
+                _SetItem(
+                  icon: Icons.track_changes_rounded,
+                  label: '默认每月预算',
+                  subtitle: '修改只影响之后新生成的月份',
+                  tail: defaultBudgetCents == null
+                      ? '未设置'
+                      : '¥${formatCents(defaultBudgetCents)}',
+                  highlight: defaultBudgetCents != null,
+                  palette: palette,
+                  onTap: () => _editDefaultBudget(context, ref),
                 ),
                 _PrivacySwitchItem(
                   value: privacy.enabled,
@@ -651,6 +693,12 @@ class _SetItem extends StatelessWidget {
   final VoidCallback onTap;
   final bool danger;
 
+  /// 可选第二行说明，用于需要解释语义边界的条目（如默认每月预算）。
+  final String? subtitle;
+
+  /// 尾巴用品牌色加粗，突出「这是当前生效的值」。
+  final bool highlight;
+
   const _SetItem({
     required this.icon,
     required this.label,
@@ -658,6 +706,8 @@ class _SetItem extends StatelessWidget {
     required this.palette,
     required this.onTap,
     this.danger = false,
+    this.subtitle,
+    this.highlight = false,
   });
 
   @override
@@ -681,17 +731,45 @@ class _SetItem extends StatelessWidget {
                 ),
                 const SizedBox(width: 11),
                 Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: danger ? palette.exp : palette.ink,
-                    ),
-                  ),
+                  child: subtitle == null
+                      ? Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: danger ? palette.exp : palette.ink,
+                          ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: danger ? palette.exp : palette.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle!,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: palette.muted,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
                 Text(
                   tail,
-                  style: TextStyle(fontSize: 11, color: palette.muted),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: highlight ? palette.brand : palette.muted,
+                    fontWeight: highlight ? FontWeight.w600 : FontWeight.w400,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
                 const SizedBox(width: 2),
                 Icon(Icons.chevron_right, size: 15, color: palette.muted),

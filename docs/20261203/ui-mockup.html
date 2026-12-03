@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提篮桥 · 月度预算视觉稿 v1.4</title>
+<title>提篮桥 · 月度预算视觉稿 v1.6</title>
 <style>
 :root{
   --bg:#F4F6FA; --card:#FFFFFF; --ink:#18212F; --muted:#8792A2; --line:#E8ECF2;
@@ -64,6 +64,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 .set-item .tail{font-size:11px;color:var(--muted)}
 .set-item.hl{background:var(--brand-soft)}
 .set-item.hl .ico{color:var(--brand)}
+.set-item.danger .grow,.set-item.danger .ico{color:var(--exp)}
 .switch{width:40px;height:23px;border-radius:14px;background:#DDE3EC;position:relative;flex:none}
 .switch i{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(24,33,47,.22)}
 .switch.on{background:var(--brand)}
@@ -164,10 +165,14 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 .demo-msg.show{opacity:1}
 
 /* 设置页 */
-.compact-settings .set-group{margin-top:9px}
-.compact-settings .set-item{padding:7px 10px;margin-bottom:4px;font-size:12px}
+.compact-settings .set-group{margin-top:6px}
+.compact-settings .set-item{padding:4px 10px;margin-bottom:3px;font-size:12px}
 .compact-settings .set-item .ico{width:16px;height:16px}
-.compact-settings .set-group h3{font-size:10px;margin-bottom:4px}
+.compact-settings .app-card{padding:8px 10px}
+.compact-settings .privacy-note{margin-top:6px;padding:7px 10px}
+.compact-settings .app-card{padding:8px 10px}
+.compact-settings .privacy-note{margin-top:6px;padding:7px 10px}
+.compact-settings .set-group h3{font-size:10px;margin-bottom:3px}
 .app-card{display:flex;align-items:center;gap:10px;background:#F7F9FC;padding:10px;border-radius:14px}
 .app-logo{width:36px;height:36px;border-radius:11px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex:none}
 .privacy-note{display:flex;gap:8px;align-items:flex-start;background:#E9F6F0;border-radius:12px;padding:9px 10px;margin-top:10px;color:var(--teal)}
@@ -189,9 +194,13 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 .sec-head span{font-size:9px;color:var(--muted)}
 .trend-sum{font-size:9.5px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
 .trend-sum b{color:var(--ink);font-weight:600}
-.spark{height:82px;margin-top:5px}
+.spark{height:70px;margin-top:5px}
 .spark svg{width:100%;height:100%;display:block}
-.trend-chart{height:126px;margin-top:5px;position:relative;padding-left:24px}
+/* 折线 X 轴：与柱图共用「首月 / 1 月标 yy/M，其余标 M月」规则 */
+.spark-axis{position:relative;height:12px;margin-top:1px}
+.spark-axis span{position:absolute;top:0;transform:translateX(-50%);font-size:8.5px;color:var(--muted);white-space:nowrap}
+.spark-axis span.y{color:var(--brand);font-weight:600}
+.trend-chart{height:118px;margin-top:5px;position:relative;padding-left:24px}
 .tc-grid{position:absolute;left:24px;right:0;top:0;bottom:16px;display:flex;flex-direction:column;justify-content:space-between}
 .tc-grid i{display:block;height:1px;background:#EDF0F5}
 .tc-grid i:last-child{background:#DCE2EB}
@@ -295,9 +304,9 @@ table.matrix td b{font-weight:600}
 <div class="page">
   <header class="hero">
     <div>
-      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.4</p>
+      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.6</p>
       <h1>给每个月一条看得见的线</h1>
-      <p class="lead">对应 PRD v1.4 的 P27–P32 与三项体验优化。默认每月预算负责「生成」，当月快照负责「记住」：冷启动或回前台时，若当月无记录且有默认值，自动生成一条 <code>yyyy-MM</code> 快照；之后修改默认不会回溯已生成的月份。清除本月会留下「明确不设」标记，避免下次打开又被默认值生成。报表页把 12 个月的预算与实际并排画出来，让「守住没有」变成一眼可读的趋势。v1.4 另修三处：消息提示不再压住底部导航、分类过多时只占两行可滑动、首页去掉重复的「记一笔」。</p>
+      <p class="lead">对应 PRD v1.6 的 P27–P32 与三项体验优化、两项报表结构优化。默认每月预算负责「生成」，当月快照负责「记住」：冷启动或回前台时，若当月无记录且有默认值，自动生成一条 <code>yyyy-MM</code> 快照；之后修改默认不会回溯已生成的月份。清除本月会留下「明确不设」标记，避免下次打开又被默认值生成。报表页把 12 个月的预算与实际并排画出来，让「守住没有」变成一眼可读的趋势。v1.4 另修三处：消息提示不再压住底部导航、分类过多时只占两行可滑动、首页去掉重复的「记一笔」。v1.5 统一报表时间轴：「消费趋势」不再按年份 1–12 月，改为与预算趋势相同的近 12 个月滚动；「分类支出 Top5」上移到趋势图之前。v1.6 把月份写进标题（如「2026-12 分类支出 Top5」），并说明该区块只跟上方月份切换、不随折线点击变化；分类图标库补充保险（盾牌）与话费（手机）两枚，仅扩图标、不新增预设分类。</p>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--brand)"></i>品牌蓝 · 正常</span>
@@ -322,11 +331,13 @@ table.matrix td b{font-weight:600}
 
   <div class="flow" style="margin-top:-18px">
     <span class="flow-step"><b>v1.4</b> 体验优化与修复</span>
+    <span class="flow-step"><b>v1.5</b> 报表时间轴统一</span>
+    <span class="flow-step"><b>v1.6</b> 标题带年月 · 图标补充</span>
     <span class="flow-arrow">›</span>
     <span class="flow-step">提示避让底部导航</span><span class="flow-arrow">›</span>
     <span class="flow-step">分类只占两行可滑动</span><span class="flow-arrow">›</span>
     <span class="flow-step">首页去掉重复「记一笔」</span>
-    <span class="flow-extra" style="background:var(--amber-bg);color:var(--amber)">目标版本 v1.5.0</span>
+    <span class="flow-extra" style="background:var(--amber-bg);color:var(--amber)">目标版本 v1.5.1</span>
   </div>
 
   <div class="stage">
@@ -784,6 +795,7 @@ table.matrix td b{font-weight:600}
               <h3>数据管理</h3>
               <div class="set-item"><svg class="ico"><use href="#i-down"/></svg><span class="grow">导出备份</span><span class="tail">›</span></div>
               <div class="set-item"><svg class="ico"><use href="#i-up"/></svg><span class="grow">导入备份</span><span class="tail">›</span></div>
+              <div class="set-item danger"><svg class="ico"><use href="#i-trash"/></svg><span class="grow">清空全部数据</span><span class="tail">›</span></div>
             </div>
             <div class="set-group">
               <h3>偏好</h3>
@@ -791,6 +803,10 @@ table.matrix td b{font-weight:600}
               <div class="set-item hl"><svg class="ico"><use href="#i-target"/></svg><span class="grow"><b>默认每月预算</b><span class="sub">修改只影响之后新生成的月份</span></span><span class="tail" style="color:var(--brand);font-weight:600">¥3,000.00 ›</span></div>
               <div class="set-item"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">隐私模式</span><span class="switch"><i></i></span></div>
               <div class="set-item"><svg class="ico"><use href="#i-wallet"/></svg><span class="grow">货币</span><span class="tail">人民币 ¥ ›</span></div>
+            </div>
+            <div class="set-group">
+              <h3>关于</h3>
+              <div class="set-item"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">关于与隐私</span><span class="tail">纯本地运行 ›</span></div>
             </div>
             <div class="privacy-note">
               <svg class="ico" style="width:14px;height:14px;margin-top:1px"><use href="#i-shield"/></svg>
@@ -806,7 +822,7 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P30 · 设置 · 默认每月预算</b><span>位于「偏好」分组、主题模式之后；副标题说明语义边界，右侧显示默认额度，未设置时显示「未设置」。本月额度不在此修改，只能从首页预算卡进入</span></div>
+      <div class="caption"><b>P30 · 设置 · 默认每月预算</b><span>完整分组：分类 → 数据管理（导出 / 导入 / 清空全部数据）→ 偏好 → 关于。新条目位于「偏好」内、主题模式之后；副标题说明语义边界，右侧显示默认额度，未设置时显示「未设置」。本月额度不在此修改，只能从首页预算卡进入</span></div>
     </div>
 
     <!-- P31 默认每月预算弹层 -->
@@ -851,7 +867,7 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P31 · 默认每月预算弹层</b><span>入口只有 P30。保存时若本月尚无任何记录，同事务写入本月快照，提示「默认预算已保存，本月预算已设为 ¥X」；若本月已有记录，提示「默认预算已更新，本月预算保持不变」</span></div>
+      <div class="caption"><b>P31 · 默认每月预算弹层</b><span>背景仅绘出「偏好」分组，其余分组被弹层与遮罩覆盖。入口只有 P30。保存时若本月尚无任何记录，同事务写入本月快照，提示「默认预算已保存，本月预算已设为 ¥X」；若本月已有记录，提示「默认预算已更新，本月预算保持不变」</span></div>
     </div>
 
   </div>
@@ -876,7 +892,12 @@ table.matrix td b{font-weight:600}
               <div class="metric-cell"><span>结余</span><b>¥5,342.00</b></div>
             </div>
 
-            <div class="sec-head"><b>2026 消费趋势</b><span>1–12月 · 支出</span></div>
+            <div class="sec-head"><b>2026-12 分类支出 Top5</b></div>
+            <div class="top5"><span class="nm">餐饮</span><span class="track"><i style="width:42%;background:#E24B4A"></i></span><span class="pc">42%</span></div>
+            <div class="top5"><span class="nm">购物</span><span class="track"><i style="width:24%;background:#7F77DD"></i></span><span class="pc">24%</span></div>
+            <div class="top5"><span class="nm">交通</span><span class="track"><i style="width:16%;background:#378ADD"></i></span><span class="pc">16%</span></div>
+
+            <div class="sec-head"><b>消费趋势</b><span>2026.01 – 2026.12 · 支出</span></div>
             <div class="spark">
               <svg viewBox="0 0 268 82" preserveAspectRatio="none">
                 <defs>
@@ -891,13 +912,20 @@ table.matrix td b{font-weight:600}
                 <circle cx="261.2" cy="52.7" r="4.5" fill="#fff" stroke="#3B6EF6" stroke-width="2.2"/>
               </svg>
             </div>
+            <div class="spark-axis">
+              <span class="y" style="left:3.5%">26/1</span>
+              <span style="left:28.2%">4月</span>
+              <span style="left:54.2%">7月</span>
+              <span style="left:80.1%">10月</span>
+              <span style="left:96.5%">12月</span>
+            </div>
 
-            <div class="sec-head"><b>预算 vs 实际</b><span>2026.01 – 2026.12</span></div>
+            <div class="sec-head"><b>预算 vs 实际</b><span>预算 / 实际</span></div>
             <div class="trend-sum">已设预算 <b>12</b> 个月 · 合计执行 <b>82%</b> · 超支 <b>3</b> 个月</div>
             <div class="trend-chart">
               <div class="tc-grid"><i></i><i></i><i></i><i></i></div>
               <div class="tc-bars">
-                <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:56%"></div><span class="tc-x jan">1</span></div>
+                <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:56%"></div><span class="tc-x jan">26/1</span></div>
                 <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg over" style="height:68%"></div><span class="tc-x">2</span></div>
                 <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:41%"></div><span class="tc-x">3</span></div>
                 <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:64%"></div><span class="tc-x">4</span></div>
@@ -912,10 +940,6 @@ table.matrix td b{font-weight:600}
               </div>
             </div>
 
-            <div class="sec-head"><b>分类支出 Top 5</b></div>
-            <div class="top5"><span class="nm">餐饮</span><span class="track"><i style="width:42%;background:#E24B4A"></i></span><span class="pc">42%</span></div>
-            <div class="top5"><span class="nm">购物</span><span class="track"><i style="width:24%;background:#7F77DD"></i></span><span class="pc">24%</span></div>
-            <div class="top5"><span class="nm">交通</span><span class="track"><i style="width:16%;background:#378ADD"></i></span><span class="pc">16%</span></div>
           </div>
           <div class="nav">
             <div class="nav-item"><svg class="ico"><use href="#i-home"/></svg>首页</div>
@@ -926,7 +950,7 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P32 · 报表 · 预算 vs 实际</b><span>位于「消费趋势」折线与「分类支出 Top 5」之间。近 12 个月滚动窗口，右端为当前选中月份；底柱为预算，前景柱为实际，超支整段转红，当月半透明</span></div>
+      <div class="caption"><b>P07 · 报表 · 区块顺序与统一时间轴</b><span>顺序为 三指标 → yyyy-MM 分类支出 Top5 → 消费趋势 → 预算 vs 实际。Top5 标题直接写出选中月份（如「2026-12 分类支出 Top5」），只跟随上方月份切换，不随折线点击变化。两张图共用近 12 个月滚动窗口，右端为选中月份；折线 X 轴首月与 1 月标 <code>yy/M</code></span></div>
     </div>
 
     <!-- P32-2 点选态 -->
@@ -947,7 +971,11 @@ table.matrix td b{font-weight:600}
               <div class="metric-cell"><span>结余</span><b>¥5,342.00</b></div>
             </div>
 
-            <div class="sec-head"><b>2026 消费趋势</b><span>1–12月 · 支出</span></div>
+            <div class="sec-head"><b>2026-12 分类支出 Top5</b></div>
+            <div class="top5"><span class="nm">餐饮</span><span class="track"><i style="width:42%;background:#E24B4A"></i></span><span class="pc">42%</span></div>
+            <div class="top5"><span class="nm">购物</span><span class="track"><i style="width:24%;background:#7F77DD"></i></span><span class="pc">24%</span></div>
+
+            <div class="sec-head"><b>消费趋势</b><span>2026.01 – 2026.12 · 支出</span></div>
             <div class="spark">
               <svg viewBox="0 0 268 82" preserveAspectRatio="none">
                 <polygon fill="url(#sparkFill)" points="6,31.4 29.2,23.4 52.4,42 75.6,25.8 98.8,19 122,37 145.2,29.9 168.4,24.9 191.6,28.8 214.8,12 238,38 261.2,52.7 268,82 6,82"/>
@@ -956,13 +984,20 @@ table.matrix td b{font-weight:600}
                 <circle cx="261.2" cy="52.7" r="4.5" fill="#fff" stroke="#3B6EF6" stroke-width="2.2"/>
               </svg>
             </div>
+            <div class="spark-axis">
+              <span class="y" style="left:3.5%">26/1</span>
+              <span style="left:28.2%">4月</span>
+              <span style="left:54.2%">7月</span>
+              <span style="left:80.1%">10月</span>
+              <span style="left:96.5%">12月</span>
+            </div>
 
-            <div class="sec-head"><b>预算 vs 实际</b><span>2026.01 – 2026.12</span></div>
+            <div class="sec-head"><b>预算 vs 实际</b><span>预算 / 实际</span></div>
             <div class="trend-tip"><b class="over">10月 · 超支 ¥380</b><span>¥3,880 / ¥3,500 ›</span></div>
             <div class="trend-chart">
               <div class="tc-grid"><i></i><i></i><i></i><i></i></div>
               <div class="tc-bars">
-                <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:56%"></div><span class="tc-x jan">1</span></div>
+                <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:56%"></div><span class="tc-x jan">26/1</span></div>
                 <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg over" style="height:68%"></div><span class="tc-x">2</span></div>
                 <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:41%"></div><span class="tc-x">3</span></div>
                 <div class="tc-col"><div class="tc-bg" style="height:65%"></div><div class="tc-fg" style="height:64%"></div><span class="tc-x">4</span></div>
@@ -977,9 +1012,6 @@ table.matrix td b{font-weight:600}
               </div>
             </div>
 
-            <div class="sec-head"><b>分类支出 Top 5</b></div>
-            <div class="top5"><span class="nm">餐饮</span><span class="track"><i style="width:42%;background:#E24B4A"></i></span><span class="pc">42%</span></div>
-            <div class="top5"><span class="nm">购物</span><span class="track"><i style="width:24%;background:#7F77DD"></i></span><span class="pc">24%</span></div>
           </div>
           <div class="nav">
             <div class="nav-item"><svg class="ico"><use href="#i-home"/></svg>首页</div>
@@ -990,7 +1022,7 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P32 · 点选某月</b><span>点击柱体后选中该月，提示卡占据汇总行的位置（不遮挡柱体），显示「超支 ¥X」与「实际 / 预算」；点击提示卡跳转该月明细（跨年窗口用点自身年份）</span></div>
+      <div class="caption"><b>P32 · 点选某月</b><span>点击柱体后选中该月，提示卡占据汇总行的位置（不遮挡柱体），显示「超支 ¥X」与「实际 / 预算」；点击提示卡跳转该月明细（跨年窗口必须用点自身年份，不能用 period.year）</span></div>
     </div>
 
     <!-- P32-3 空态 -->
@@ -1011,7 +1043,11 @@ table.matrix td b{font-weight:600}
               <div class="metric-cell"><span>结余</span><b>¥5,342.00</b></div>
             </div>
 
-            <div class="sec-head"><b>2026 消费趋势</b><span>1–12月 · 支出</span></div>
+            <div class="sec-head"><b>2026-12 分类支出 Top5</b></div>
+            <div class="top5"><span class="nm">餐饮</span><span class="track"><i style="width:42%;background:#E24B4A"></i></span><span class="pc">42%</span></div>
+            <div class="top5"><span class="nm">购物</span><span class="track"><i style="width:24%;background:#7F77DD"></i></span><span class="pc">24%</span></div>
+
+            <div class="sec-head"><b>消费趋势</b><span>2026.01 – 2026.12 · 支出</span></div>
             <div class="spark">
               <svg viewBox="0 0 268 82" preserveAspectRatio="none">
                 <polygon fill="url(#sparkFill)" points="6,31.4 29.2,23.4 52.4,42 75.6,25.8 98.8,19 122,37 145.2,29.9 168.4,24.9 191.6,28.8 214.8,12 238,38 261.2,52.7 268,82 6,82"/>
@@ -1020,13 +1056,20 @@ table.matrix td b{font-weight:600}
                 <circle cx="261.2" cy="52.7" r="4.5" fill="#fff" stroke="#3B6EF6" stroke-width="2.2"/>
               </svg>
             </div>
+            <div class="spark-axis">
+              <span class="y" style="left:3.5%">26/1</span>
+              <span style="left:28.2%">4月</span>
+              <span style="left:54.2%">7月</span>
+              <span style="left:80.1%">10月</span>
+              <span style="left:96.5%">12月</span>
+            </div>
 
-            <div class="sec-head"><b>预算 vs 实际</b><span>2026.01 – 2026.12</span></div>
+            <div class="sec-head"><b>预算 vs 实际</b><span>预算 / 实际</span></div>
             <div class="trend-sum" style="color:#8A95A6">近 12 个月还没有设置预算<br><span style="color:#A6AFBC">在首页或设置中设定后，这里会出现对比</span></div>
             <div class="trend-chart">
               <div class="tc-grid"><i></i><i></i><i></i><i></i></div>
               <div class="tc-bars">
-                <div class="tc-col"><div class="tc-fg none" style="height:56%"></div><span class="tc-x jan">1</span></div>
+                <div class="tc-col"><div class="tc-fg none" style="height:56%"></div><span class="tc-x jan">26/1</span></div>
                 <div class="tc-col"><div class="tc-fg none" style="height:68%"></div><span class="tc-x">2</span></div>
                 <div class="tc-col"><div class="tc-fg none" style="height:41%"></div><span class="tc-x">3</span></div>
                 <div class="tc-col"><div class="tc-fg none" style="height:64%"></div><span class="tc-x">4</span></div>
@@ -1041,9 +1084,6 @@ table.matrix td b{font-weight:600}
               </div>
             </div>
 
-            <div class="sec-head"><b>分类支出 Top 5</b></div>
-            <div class="top5"><span class="nm">餐饮</span><span class="track"><i style="width:42%;background:#E24B4A"></i></span><span class="pc">42%</span></div>
-            <div class="top5"><span class="nm">购物</span><span class="track"><i style="width:24%;background:#7F77DD"></i></span><span class="pc">24%</span></div>
           </div>
           <div class="nav">
             <div class="nav-item"><svg class="ico"><use href="#i-home"/></svg>首页</div>
@@ -1174,6 +1214,10 @@ table.matrix td b{font-weight:600}
               <div class="set-item hl"><svg class="ico"><use href="#i-shield"/></svg><span class="grow"><b>隐私模式</b></span><span class="switch on"><i></i></span></div>
               <div class="set-item"><svg class="ico"><use href="#i-wallet"/></svg><span class="grow"><b>货币</b></span><span class="tail">人民币 ¥ ›</span></div>
             </div>
+            <div class="set-group">
+              <h3>关于</h3>
+              <div class="set-item"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">关于与隐私</span><span class="tail">纯本地运行 ›</span></div>
+            </div>
             <div class="privacy-note">
               <svg class="ico" style="width:14px;height:14px;margin-top:1px"><use href="#i-shield"/></svg>
               <div><b>纯本地运行</b><span>预算与流水只保存在本机，随备份文件迁移。</span></div>
@@ -1189,7 +1233,7 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P09 · 设置 · 消息提示</b><span>提示抬高到底部导航之上（62dp 导航 + 12dp 间隙），与导航之间始终留白；提示显示期间导航仍可点击，改完隐私开关能立刻切 tab</span></div>
+      <div class="caption"><b>P09 · 设置 · 消息提示</b><span>页面已滚动到「偏好」分组（开隐私开关时用户就在这个位置），分类与数据管理在可视区上方。提示抬高到底部导航之上（62dp 导航 + 12dp 间隙），与导航之间始终留白；提示显示期间导航仍可点击，改完隐私开关能立刻切 tab</span></div>
     </div>
 
   </div>
@@ -1270,8 +1314,16 @@ table.matrix td b{font-weight:600}
         <p>报表的 12 根柱由「月记录 + 当月流水」实时聚合：1 次 <code>month_key</code> 范围查询（走主键）+ 1 次流水遍历。不新增表、不缓存；改预算或记一笔，柱图与汇总行立即更新。</p>
       </div>
       <div class="rule">
-        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-list"/></svg>同页两套时间轴</h3>
-        <p>「消费趋势」按年份 1–12 月，「预算 vs 实际」按近 12 个月滚动。两者口径不同，靠标题右侧的范围标（<code>2026.01 – 2026.12</code>）区分，避免被读成同一区间。</p>
+        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-list"/></svg>一张图一条时间轴</h3>
+        <p>「消费趋势」与「预算 vs 实际」共用同一个近 12 个月滚动窗口，右端都是当前选中月份；切月份两图同步平移。窗口范围只在「消费趋势」标一次，预算图的 trailing 改标图例「预算 / 实际」。跨年时首月与 1 月的 X 轴标签写成 <code>yy/M</code>，避免「4月」出现两次读不出年份。</p>
+      </div>
+      <div class="rule">
+        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-down"/></svg>当月在上，趋势在下</h3>
+        <p>报表页顺序固定为：三指标 → yyyy-MM 分类支出 Top5 → 消费趋势 → 预算 vs 实际。前两块回答「这个月钱花在哪」，后两块回答「最近一年怎么样」，中间不穿插。Top5 的标题直接写出选中月份（如「2026-12 分类支出 Top5」），只跟随上方月份切换；点折线只移动折线自己的圆点与气泡，不会带着 Top5 一起变。</p>
+      </div>
+      <div class="rule">
+        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-target"/></svg>图标够用，分类不增</h3>
+        <p>分类图标库补两枚：保险用盾牌、话费用手机，选择器由 15 枚增至 17 枚，仍在三行内。预设分类一条不加，升级后分类列表与升级前完全一致，只是新建分类时多了两个语义贴切的选择。</p>
       </div>
       <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-warning"/></svg>不打断，不通知</h3>
@@ -1285,7 +1337,7 @@ table.matrix td b{font-weight:600}
   </section>
 
   <div class="footer">
-    <b>提篮桥 · 月度预算视觉稿 v1.4</b>　对应 <code>docs/20261203/PRD.md</code> v1.4 · P27–P32 + P01/P02/P03/P06/P09 修改 · 目标版本 v1.5.0<br>
+    <b>提篮桥 · 月度预算视觉稿 v1.6</b>　对应 <code>docs/20261203/PRD.md</code> v1.6 · P27–P32 + P01/P02/P03/P06/P07/P09 修改 · 目标版本 v1.5.1<br>
     预算按自然月独立存储，键为 <code>yyyy-MM</code>；默认每月预算只生成快照、不回溯已生成月份；清除本月留下 <code>cleared</code> 标记；报表趋势为近 12 个月滚动窗口的只读派生数据。颜色沿用 <code>#3B6EF6</code> 品牌蓝、<code>#E24B4A</code> 支出红、<code>#BA7517</code> 琥珀；趋势另用 <code>#E3EAF7</code> 预算底柱、<code>#B4BECB</code> 无预算柱；金额使用等宽数字，深色模式取对应语义色。
   </div>
 </div>

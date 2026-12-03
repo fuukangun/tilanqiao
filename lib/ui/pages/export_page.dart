@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/app_repository.dart';
 import '../../state/app_providers.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/common_widgets.dart';
 
 /// P11 导出备份：只显示统计与文件名，不展开数据明细。
@@ -31,9 +32,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message);
   }
 
   @override

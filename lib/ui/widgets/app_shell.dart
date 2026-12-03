@@ -1,7 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants.dart';
 import '../../theme/app_theme.dart';
+
+/// 把底部导航占用的高度告知子树，供贴底浮层避让。
+///
+/// 底部导航是叠在 body 之上的浮层，`Scaffold` 并不知道它占了多少高度，
+/// 所以任何贴底浮层（提示、撤销条）都必须自己往上让。
+/// 只有 `ShellRoute` 子树能读到它——全屏二级页读不到，正是我们想要的。
+class BottomBarInset extends InheritedWidget {
+  /// 不含 `viewPadding.bottom`，调用方自行叠加安全区。
+  final double height;
+
+  const BottomBarInset({
+    super.key,
+    required this.height,
+    required super.child,
+  });
+
+  static double? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<BottomBarInset>()
+      ?.height;
+
+  @override
+  bool updateShouldNotify(BottomBarInset old) => old.height != height;
+}
 
 /// 底部导航：首页 / 明细 / ＋ / 报表 / 设置，中间为凸起的圆形按钮。
 class AppShell extends StatelessWidget {
@@ -32,7 +56,9 @@ class AppShell extends StatelessWidget {
       body: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(child: child),
+          Positioned.fill(
+            child: BottomBarInset(height: bottomBarHeight, child: child),
+          ),
           Positioned(
             left: 0,
             right: 0,
@@ -76,7 +102,7 @@ class _BottomBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 62,
+          height: bottomBarHeight,
           child: Stack(
             clipBehavior: Clip.none,
             children: [

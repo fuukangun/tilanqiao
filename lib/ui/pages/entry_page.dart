@@ -10,6 +10,7 @@ import '../../state/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../sheets/datetime_sheet.dart';
 import '../widgets/category_tile.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/common_widgets.dart';
 
 class EntryPage extends ConsumerStatefulWidget {
@@ -207,9 +208,7 @@ class _EntryPageState extends ConsumerState<EntryPage> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message);
   }
 
   @override
@@ -307,6 +306,9 @@ class _EntryPageState extends ConsumerState<EntryPage> {
                       ),
                     ),
                     CategoryGrid(
+                      // 换类型时整棵子树重建，让网格内部滚动回到顶部；
+                      // 复用同一 ScrollPosition 会把旧偏移带过来。
+                      key: ValueKey(_type),
                       categories: visible,
                       selectedId: _categoryId,
                       onSelected: (id) {

@@ -1,3 +1,5 @@
+import '../core/constants.dart';
+
 class TransactionRecord {
   final String id;
   final String type;
@@ -200,6 +202,102 @@ class CategoryRecord {
   }
 
   static const Object _sentinel = Object();
+}
+
+/// 一个自然月的预算记录，主键为 `yyyy-MM`。
+///
+/// 三态由 [source] 区分：`default`（按默认值物化）、`manual`（用户手设）、
+/// `cleared`（用户明确不设）。[cleared] 的记录金额为 0，用于阻止默认值再次生成。
+class MonthBudget {
+  final String monthKey;
+  final int amountCents;
+  final String source;
+  final String createdAt;
+  final String updatedAt;
+
+  const MonthBudget({
+    required this.monthKey,
+    required this.amountCents,
+    required this.source,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  bool get isCleared => source == budgetSourceCleared;
+
+  /// 生效额度：未设置或已关闭时为 null，页面据此走引导态。
+  int? get effectiveCents =>
+      (isCleared || amountCents <= 0) ? null : amountCents;
+
+  int get year => int.parse(monthKey.substring(0, 4));
+  int get month => int.parse(monthKey.substring(5, 7));
+
+  factory MonthBudget.fromRow(Map<String, dynamic> row) {
+    final amount = row['amount_cents'] ?? row['amountCents'];
+    final created = row['created_at'] ?? row['createdAt'];
+    final updated = row['updated_at'] ?? row['updatedAt'];
+    return MonthBudget(
+      monthKey: row['month_key'] as String,
+      amountCents: (amount as num?)?.toInt() ?? 0,
+      source: row['source'] as String? ?? budgetSourceManual,
+      createdAt: created as String? ?? '',
+      updatedAt: updated as String? ?? '',
+    );
+  }
+
+  MonthBudget copyWith({int? amountCents, String? source, String? updatedAt}) {
+    return MonthBudget(
+      monthKey: monthKey,
+      amountCents: amountCents ?? this.amountCents,
+      source: source ?? this.source,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}
+
+/// 窗口内某个月的支出合计。消费趋势折线只用这个模型。
+class MonthExpensePoint {
+  final String monthKey;
+  final int year;
+  final int month;
+  final int expenseCents;
+
+  const MonthExpensePoint({
+    required this.monthKey,
+    required this.year,
+    required this.month,
+    required this.expenseCents,
+  });
+}
+
+/// 窗口内某个月的「预算 + 实际」。预算 vs 实际叠加柱用这个模型。
+class MonthBudgetPoint {
+  final String monthKey;
+  final int year;
+  final int month;
+
+  /// null 表示未设置或本月已关闭（`cleared`）。
+  final int? budgetCents;
+  final int expenseCents;
+
+  const MonthBudgetPoint({
+    required this.monthKey,
+    required this.year,
+    required this.month,
+    required this.budgetCents,
+    required this.expenseCents,
+  });
+
+  bool get hasBudget => budgetCents != null && budgetCents! > 0;
+  bool get isOver => hasBudget && expenseCents > budgetCents!;
+
+  /// 执行率，向下取整；无预算时为 0。
+  int get percent =>
+      hasBudget ? (expenseCents / budgetCents! * 100).floor() : 0;
+
+  /// 超支金额，未超支为 0。
+  int get overCents => isOver ? expenseCents - budgetCents! : 0;
 }
 
 class BackupData {

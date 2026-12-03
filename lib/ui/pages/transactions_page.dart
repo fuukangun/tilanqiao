@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../dialogs/app_dialogs.dart';
 import '../sheets/filter_sheet.dart';
 import '../sheets/period_sheet.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/swipe_action_row.dart';
 import '../widgets/transaction_row.dart';
@@ -79,9 +80,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
     if (!confirmed || !mounted) return;
     await ref.read(repositoryProvider).deleteTransaction(record.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('已删除这笔流水')));
+    showAppSnack(context, '已删除这笔流水');
   }
 
   @override
