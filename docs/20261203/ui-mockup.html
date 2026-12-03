@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提篮桥 · 月度预算视觉稿 v1.1</title>
+<title>提篮桥 · 月度预算视觉稿 v1.2</title>
 <style>
 :root{
   --bg:#F4F6FA; --card:#FFFFFF; --ink:#18212F; --muted:#8792A2; --line:#E8ECF2;
@@ -59,6 +59,8 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 .set-item{display:flex;align-items:center;gap:10px;background:#F7F9FC;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:12.5px}
 .set-item .ico{color:#66738A}
 .set-item .grow{flex:1;min-width:0}
+.set-item .grow b{display:block;font-size:inherit;font-weight:500;line-height:1.35}
+.set-item .grow .sub{display:block;font-size:9.5px;color:#8A95A6;line-height:1.45;margin-top:2px}
 .set-item .tail{font-size:11px;color:var(--muted)}
 .set-item.hl{background:var(--brand-soft)}
 .set-item.hl .ico{color:var(--brand)}
@@ -119,6 +121,13 @@ h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650;letter-spacing:
 .budget-empty b{display:block;font-size:12.5px;font-weight:600;color:var(--brand)}
 .budget-empty span{display:block;font-size:10px;color:#7E8CA6;margin-top:2px}
 .budget-empty .chev{color:#9DB2E8}
+/* 已关闭（cleared）态：同样是无金额的引导卡，但语义为「明确不设」，改用中性灰 */
+.budget-empty.off{border-color:#D8DEE8;background:#F7F9FC}
+.budget-empty.off:hover{background:#F2F5FA}
+.budget-empty.off .be-icon{background:#fff;color:#8A95A6;box-shadow:0 1px 3px rgba(24,33,47,.08)}
+.budget-empty.off b{color:#5E6B7E}
+.budget-empty.off span{color:#8A95A6}
+.budget-empty.off .chev{color:#B4BECB}
 
 /* 弹层 */
 .scrim{position:absolute;inset:0;background:rgba(18,24,35,.38);z-index:5}
@@ -180,7 +189,8 @@ table.matrix td b{font-weight:600}
 .tag.warn{background:var(--amber-bg);color:var(--amber)}
 .tag.over{background:var(--exp-bg);color:var(--exp)}
 .tag.unset{background:#F1F4F9;color:#6E7A8A}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.tag.off{background:#F7F9FC;color:#6E7A8A;box-shadow:inset 0 0 0 1px #C9D2DF}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:14px;margin-top:18px}
 .rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .rule h3{font-size:12.5px;margin:0 0 7px;font-weight:650;display:flex;align-items:center;gap:7px}
 .rule p{margin:0;font-size:11.5px;color:#5F6B7C;line-height:1.75}
@@ -215,25 +225,26 @@ table.matrix td b{font-weight:600}
 <div class="page">
   <header class="hero">
     <div>
-      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.1</p>
+      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.2</p>
       <h1>给每个月一条看得见的线</h1>
-      <p class="lead">对应 PRD v1.1 的 P27–P30。沿用现有浅色基调、品牌蓝、16 圆角卡片与线性图标；首页在结余卡下方新增预算区，按自然月独立设置，覆盖未设置、正常、接近上限、刚好用完、已超支五种状态，并给出预算设置、清除确认与设置页入口。</p>
+      <p class="lead">对应 PRD v1.2 的 P27–P31。默认每月预算负责「生成」，当月快照负责「记住」：冷启动或回前台时，若当月无记录且有默认值，自动生成一条 <code>yyyy-MM</code> 快照；之后修改默认不会回溯已生成的月份。清除本月会留下「明确不设」标记，避免下次打开又被默认值生成。</p>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--brand)"></i>品牌蓝 · 正常</span>
       <span><i class="dot" style="background:var(--amber)"></i>琥珀 · 接近上限</span>
       <span><i class="dot" style="background:var(--exp)"></i>支出红 · 超支</span>
       <span><i class="dot" style="background:#C9D7F8"></i>虚线 · 未设置</span>
+      <span><i class="dot" style="background:#C9D2DF"></i>灰虚线 · 已关闭</span>
     </div>
   </header>
 
   <div class="flow">
-    <span class="flow-step"><b>1</b> 首页未设置</span><span class="flow-arrow">›</span>
-    <span class="flow-step"><b>2</b> 点击设置额度</span><span class="flow-arrow">›</span>
+    <span class="flow-step"><b>1</b> 设置默认预算</span><span class="flow-arrow">›</span>
+    <span class="flow-step"><b>2</b> 打开 App 生成当月快照</span><span class="flow-arrow">›</span>
     <span class="flow-step"><b>3</b> 首页显示进度</span><span class="flow-arrow">›</span>
-    <span class="flow-step"><b>4</b> 80% 转琥珀</span><span class="flow-arrow">›</span>
-    <span class="flow-step"><b>5</b> 超支转红</span>
-    <span class="flow-extra"><svg class="ico sm"><use href="#i-target"/></svg> 每月独立 · 键为 yyyy-MM</span>
+    <span class="flow-step"><b>4</b> 改默认不回溯本月</span><span class="flow-arrow">›</span>
+    <span class="flow-step"><b>5</b> 清除留标记</span>
+    <span class="flow-extra"><svg class="ico sm"><use href="#i-target"/></svg> 快照与默认脱钩 · 键为 yyyy-MM</span>
   </div>
 
   <div class="stage">
@@ -290,6 +301,59 @@ table.matrix td b{font-weight:600}
         </div>
       </div>
       <div class="caption"><b>P27 · 未设置预算</b><span>结余卡下方为虚线引导卡；该月无记录时展示，次年 1 月同样从未设置开始</span></div>
+    </div>
+
+    <!-- P27-1b 已关闭（cleared） -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body">
+            <div class="home-head">
+              <div><div class="date">12月3日 星期四</div><div class="name">提篮桥</div></div>
+              <button class="icon-btn"><svg class="ico"><use href="#i-settings"/></svg></button>
+            </div>
+            <div class="balance">
+              <div class="lb">本月结余</div>
+              <div class="amt">¥5,342.00</div>
+              <div class="mini">
+                <div><span>收入</span><b class="inc">¥6,500.00</b></div>
+                <div><span>支出</span><b class="exp">¥1,158.00</b></div>
+              </div>
+            </div>
+            <div class="budget-empty off">
+              <div class="be-icon"><svg class="ico"><use href="#i-target"/></svg></div>
+              <div class="grow"><b>设置本月预算</b><span>本月已关闭预算，点击恢复</span></div>
+              <svg class="ico sm chev"><use href="#i-chev"/></svg>
+            </div>
+            <button class="add-btn"><svg class="ico sm"><use href="#i-plus"/></svg> 记一笔</button>
+            <div class="sec-title"><b>最近记录</b><span>查看全部 ›</span></div>
+            <div class="tx">
+              <div class="tile" style="background:#FDECEC;color:#E24B4A"><svg class="ico"><use href="#i-restaurant"/></svg></div>
+              <div class="grow"><div class="t1">餐饮 · 午饭</div><div class="t2">今天 12:30</div></div>
+              <div class="amt">−32.00</div>
+            </div>
+            <div class="tx">
+              <div class="tile" style="background:#E8F1FF;color:#378ADD"><svg class="ico"><use href="#i-car"/></svg></div>
+              <div class="grow"><div class="t1">交通</div><div class="t2">今天 09:12</div></div>
+              <div class="amt">−6.00</div>
+            </div>
+            <div class="tx">
+              <div class="tile" style="background:#F1EEFF;color:#7F77DD"><svg class="ico"><use href="#i-wallet"/></svg></div>
+              <div class="grow"><div class="t1">购物</div><div class="t2">昨天 20:15</div></div>
+              <div class="amt">−120.00</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="nav-item on"><svg class="ico"><use href="#i-home"/></svg>首页</div>
+            <div class="nav-item"><svg class="ico"><use href="#i-list"/></svg>明细</div>
+            <div class="nav-add"><svg class="ico lg"><use href="#i-plus"/></svg></div>
+            <div class="nav-item"><svg class="ico"><use href="#i-chart"/></svg>报表</div>
+            <div class="nav-item"><svg class="ico"><use href="#i-settings"/></svg>设置</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>P27 · 已关闭预算（cleared）</b><span>用户主动清除后写入「明确不设」标记。卡片改中性灰虚线，副文案说明可恢复；即使设了默认预算，冷启动与回前台也不会重新生成</span></div>
     </div>
 
     <!-- P27-2 正常 -->
@@ -400,7 +464,57 @@ table.matrix td b{font-weight:600}
       <div class="caption"><b>P27 · 接近上限（80%–100%）</b><span>卡片底色转浅琥珀，进度条、剩余与百分比统一为琥珀色，不加弹窗</span></div>
     </div>
 
-    <!-- P27-4 超支 -->
+    <!-- P27-4 刚好用完 -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body">
+            <div class="home-head">
+              <div><div class="date">12月28日 星期一</div><div class="name">提篮桥</div></div>
+              <button class="icon-btn"><svg class="ico"><use href="#i-settings"/></svg></button>
+            </div>
+            <div class="balance">
+              <div class="lb">本月结余</div>
+              <div class="amt">¥3,500.00</div>
+              <div class="mini">
+                <div><span>收入</span><b class="inc">¥6,500.00</b></div>
+                <div><span>支出</span><b class="exp">¥3,000.00</b></div>
+              </div>
+            </div>
+            <div class="budget-card warn">
+              <div class="bc-top"><span>12月预算</span><span class="edit">修改 <svg class="ico sm" style="width:11px;height:11px"><use href="#i-chev"/></svg></span></div>
+              <div class="bc-main"><b>¥3,000.00</b><span class="bc-remain">剩余 ¥0.00</span></div>
+              <div class="bar"><i class="warn" style="width:100%"></i></div>
+              <div class="bc-foot"><span>已用 ¥3,000.00</span><span class="pct">100%</span></div>
+              <div class="bc-hint"><svg class="ico" style="width:11px;height:11px"><use href="#i-info"/></svg> 预算已用完</div>
+            </div>
+            <button class="add-btn"><svg class="ico sm"><use href="#i-plus"/></svg> 记一笔</button>
+            <div class="sec-title"><b>最近记录</b><span>查看全部 ›</span></div>
+            <div class="tx">
+              <div class="tile" style="background:#FDECEC;color:#E24B4A"><svg class="ico"><use href="#i-restaurant"/></svg></div>
+              <div class="grow"><div class="t1">餐饮 · 聚餐</div><div class="t2">今天 19:20</div></div>
+              <div class="amt">−320.00</div>
+            </div>
+            <div class="tx">
+              <div class="tile" style="background:#F1EEFF;color:#7F77DD"><svg class="ico"><use href="#i-wallet"/></svg></div>
+              <div class="grow"><div class="t1">购物</div><div class="t2">昨天 20:15</div></div>
+              <div class="amt">−460.00</div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="nav-item on"><svg class="ico"><use href="#i-home"/></svg>首页</div>
+            <div class="nav-item"><svg class="ico"><use href="#i-list"/></svg>明细</div>
+            <div class="nav-add"><svg class="ico lg"><use href="#i-plus"/></svg></div>
+            <div class="nav-item"><svg class="ico"><use href="#i-chart"/></svg>报表</div>
+            <div class="nav-item"><svg class="ico"><use href="#i-settings"/></svg>设置</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>P27 · 刚好用完（= 100%）</b><span>剩余 ¥0.00，仍属琥珀；文案改为「预算已用完」，超过 1 分才转红</span></div>
+    </div>
+
+    <!-- P27-5 超支 -->
     <div class="unit">
       <div class="device"><div class="notch"></div>
         <div class="screen">
@@ -454,56 +568,6 @@ table.matrix td b{font-weight:600}
 
   <div class="stage" style="margin-top:40px">
 
-    <!-- P27-5 刚好用完 -->
-    <div class="unit">
-      <div class="device"><div class="notch"></div>
-        <div class="screen">
-          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
-          <div class="body">
-            <div class="home-head">
-              <div><div class="date">12月28日 星期一</div><div class="name">提篮桥</div></div>
-              <button class="icon-btn"><svg class="ico"><use href="#i-settings"/></svg></button>
-            </div>
-            <div class="balance">
-              <div class="lb">本月结余</div>
-              <div class="amt">¥3,500.00</div>
-              <div class="mini">
-                <div><span>收入</span><b class="inc">¥6,500.00</b></div>
-                <div><span>支出</span><b class="exp">¥3,000.00</b></div>
-              </div>
-            </div>
-            <div class="budget-card warn">
-              <div class="bc-top"><span>12月预算</span><span class="edit">修改 <svg class="ico sm" style="width:11px;height:11px"><use href="#i-chev"/></svg></span></div>
-              <div class="bc-main"><b>¥3,000.00</b><span class="bc-remain">剩余 ¥0.00</span></div>
-              <div class="bar"><i class="warn" style="width:100%"></i></div>
-              <div class="bc-foot"><span>已用 ¥3,000.00</span><span class="pct">100%</span></div>
-              <div class="bc-hint"><svg class="ico" style="width:11px;height:11px"><use href="#i-info"/></svg> 预算已用完</div>
-            </div>
-            <button class="add-btn"><svg class="ico sm"><use href="#i-plus"/></svg> 记一笔</button>
-            <div class="sec-title"><b>最近记录</b><span>查看全部 ›</span></div>
-            <div class="tx">
-              <div class="tile" style="background:#FDECEC;color:#E24B4A"><svg class="ico"><use href="#i-restaurant"/></svg></div>
-              <div class="grow"><div class="t1">餐饮 · 聚餐</div><div class="t2">今天 19:20</div></div>
-              <div class="amt">−320.00</div>
-            </div>
-            <div class="tx">
-              <div class="tile" style="background:#F1EEFF;color:#7F77DD"><svg class="ico"><use href="#i-wallet"/></svg></div>
-              <div class="grow"><div class="t1">购物</div><div class="t2">昨天 20:15</div></div>
-              <div class="amt">−460.00</div>
-            </div>
-          </div>
-          <div class="nav">
-            <div class="nav-item on"><svg class="ico"><use href="#i-home"/></svg>首页</div>
-            <div class="nav-item"><svg class="ico"><use href="#i-list"/></svg>明细</div>
-            <div class="nav-add"><svg class="ico lg"><use href="#i-plus"/></svg></div>
-            <div class="nav-item"><svg class="ico"><use href="#i-chart"/></svg>报表</div>
-            <div class="nav-item"><svg class="ico"><use href="#i-settings"/></svg>设置</div>
-          </div>
-        </div>
-      </div>
-      <div class="caption"><b>P27 · 刚好用完（= 100%）</b><span>剩余 ¥0.00，仍属琥珀；文案改为「预算已用完」，超过 1 分才转红</span></div>
-    </div>
-
     <!-- P28 预算设置弹层 -->
     <div class="unit">
       <div class="device"><div class="notch"></div>
@@ -549,7 +613,7 @@ table.matrix td b{font-weight:600}
               <button class="quick-chip sel" data-amount="3,000.00">3,000</button>
               <button class="quick-chip" data-amount="5,000.00">5,000</button>
             </div>
-            <div class="sheet-note"><svg class="ico"><use href="#i-info"/></svg><span>仅对 2026年12月生效，不会沿用到其他月份；修改不影响已记录流水。</span></div>
+            <div class="sheet-note"><svg class="ico"><use href="#i-info"/></svg><span>只改 2026年12月，不影响默认每月预算，也不会沿用到其他月份；修改不影响已记录流水。</span></div>
             <button class="primary" id="save-budget">保存</button>
             <button class="clear-link">清除预算</button>
           </div>
@@ -589,12 +653,12 @@ table.matrix td b{font-weight:600}
           <div class="dialog">
             <div class="warn-ico"><svg class="ico lg"><use href="#i-trash"/></svg></div>
             <h3>清除预算？</h3>
-            <p>清除后本月首页不再显示预算进度，已有流水与其他月份不受影响。</p>
+            <p>清除后本月不再显示预算，也不会按默认预算自动生成；已有流水与其他月份不受影响。</p>
             <div class="dialog-btns"><button>取消</button><button class="danger">清除</button></div>
           </div>
         </div>
       </div>
-      <div class="caption"><b>P29 · 清除预算确认</b><span>从 P28「清除预算」进入；确认后回到未设置态，取消保留原额度</span></div>
+      <div class="caption"><b>P29 · 清除预算确认</b><span>从 P28「清除预算」进入；确认后写入本月 <code>cleared</code> 标记，首页回到「本月已关闭预算」，取消保留原额度。P31 的「清除默认预算」复用同一弹窗，正文替换为默认预算版本</span></div>
     </div>
 
     <!-- P30 设置页 -->
@@ -620,7 +684,7 @@ table.matrix td b{font-weight:600}
             <div class="set-group">
               <h3>偏好</h3>
               <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow">主题模式</span><span class="tail">跟随系统 ›</span></div>
-              <div class="set-item hl"><svg class="ico"><use href="#i-target"/></svg><span class="grow">本月预算</span><span class="tail" style="color:var(--brand);font-weight:600">¥3,000.00 ›</span></div>
+              <div class="set-item hl"><svg class="ico"><use href="#i-target"/></svg><span class="grow"><b>默认每月预算</b><span class="sub">修改只影响之后新生成的月份</span></span><span class="tail" style="color:var(--brand);font-weight:600">¥3,000.00 ›</span></div>
               <div class="set-item"><svg class="ico"><use href="#i-shield"/></svg><span class="grow">隐私模式</span><span class="switch"><i></i></span></div>
               <div class="set-item"><svg class="ico"><use href="#i-wallet"/></svg><span class="grow">货币</span><span class="tail">人民币 ¥ ›</span></div>
             </div>
@@ -638,7 +702,52 @@ table.matrix td b{font-weight:600}
           </div>
         </div>
       </div>
-      <div class="caption"><b>P30 · 设置 · 本月预算</b><span>位于「偏好」分组、主题模式之后；右侧显示当月额度，未设置时显示「未设置」</span></div>
+      <div class="caption"><b>P30 · 设置 · 默认每月预算</b><span>位于「偏好」分组、主题模式之后；副标题说明语义边界，右侧显示默认额度，未设置时显示「未设置」。本月额度不在此修改，只能从首页预算卡进入</span></div>
+    </div>
+
+    <!-- P31 默认每月预算弹层 -->
+    <div class="unit">
+      <div class="device"><div class="notch"></div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span class="status-icons">●●● <i class="battery"></i></span></div>
+          <div class="body compact-settings">
+            <div class="screen-head"><h2>设置</h2><span style="font-size:10.5px;color:var(--muted)">v1.2.0</span></div>
+            <div class="app-card">
+              <div class="app-logo">提</div>
+              <div><div style="font-size:12.5px;font-weight:600">提篮桥</div><div style="font-size:10px;color:var(--muted);margin-top:2px">别做假账骗自己</div></div>
+            </div>
+            <div class="set-group">
+              <h3>偏好</h3>
+              <div class="set-item"><svg class="ico"><use href="#i-palette"/></svg><span class="grow"><b>主题模式</b></span><span class="tail">跟随系统 ›</span></div>
+              <div class="set-item hl"><svg class="ico"><use href="#i-target"/></svg><span class="grow"><b>默认每月预算</b><span class="sub">修改只影响之后新生成的月份</span></span><span class="tail" style="color:var(--brand);font-weight:600">¥3,000.00 ›</span></div>
+            </div>
+          </div>
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="sheet-bar"></div>
+            <div class="sheet-head">
+              <h3>默认每月预算</h3>
+              <button class="x"><svg class="ico sm"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="sheet-sub">用于之后未设置的月份</div>
+            <div class="amount-box">
+              <div class="amount-label">默认每月预算</div>
+              <div class="amount-value"><span>¥</span><b>3,000.00</b><i class="caret"></i></div>
+              <div class="amount-hint">0.01 – 9,999,999.99</div>
+            </div>
+            <div class="quick">
+              <button class="quick-chip static">1,000</button>
+              <button class="quick-chip static">2,000</button>
+              <button class="quick-chip static sel">3,000</button>
+              <button class="quick-chip static">5,000</button>
+            </div>
+            <div class="sheet-note"><svg class="ico"><use href="#i-info"/></svg><span>修改不会影响已生成的月份（含本月）。本月额度请在首页预算卡中修改。</span></div>
+            <button class="primary">保存</button>
+            <button class="clear-link">清除默认预算</button>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>P31 · 默认每月预算弹层</b><span>入口只有 P30。保存时若本月尚无任何记录，同事务写入本月快照，提示「默认预算已保存，本月预算已设为 ¥X」；若本月已有记录，提示「默认预算已更新，本月预算保持不变」</span></div>
     </div>
 
   </div>
@@ -647,7 +756,7 @@ table.matrix td b{font-weight:600}
     <div class="matrix-head">
       <div>
         <h2>状态矩阵与计算口径</h2>
-        <p>预算卡只有四种视觉状态，全部由「预算是否存在」与「当月支出占预算比例」推导，不额外持久化状态。颜色不是唯一信息载体，金额与文案始终同步变化。</p>
+        <p>预算卡只有五种视觉状态，全部由「该月记录是否存在、<code>source</code> 为何值」与「当月支出占预算比例」推导，不额外持久化状态。颜色不是唯一信息载体，金额与文案始终同步变化。</p>
       </div>
     </div>
 
@@ -657,8 +766,15 @@ table.matrix td b{font-weight:600}
       </thead>
       <tbody>
         <tr>
+          <td><span class="tag off"><i class="dot" style="background:#C9D2DF"></i>已关闭</span></td>
+          <td>有记录且 <code>source = cleared</code></td>
+          <td>不显示</td>
+          <td>—</td><td>—</td>
+          <td>设置本月预算 / 本月已关闭预算，点击恢复</td>
+        </tr>
+        <tr>
           <td><span class="tag unset"><i class="dot" style="background:#AEB9C8"></i>未设置</span></td>
-          <td>该月无预算记录</td>
+          <td>该月无任何预算记录</td>
           <td>不显示</td>
           <td>—</td><td>—</td>
           <td>设置本月预算 / 给这个月定个花钱上限</td>
@@ -700,24 +816,32 @@ table.matrix td b{font-weight:600}
         <p>每月一条 <code>yyyy-MM</code> 记录，设置只影响该月；未设置的月份显示引导卡，不自动沿用上月。2026-01 与 2027-01 是两条互不影响的记录。</p>
       </div>
       <div class="rule">
+        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-down"/></svg>默认只负责生成，不回溯</h3>
+        <p>默认每月预算只在「该月无任何记录」时物化一条快照。冷启动与回前台各触发一次，幂等、单飞；已生成月份的额度与默认值从此脱钩，改默认不会改历史，也不会改本月。</p>
+      </div>
+      <div class="rule">
+        <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-trash"/></svg>清除是标记，不是删除</h3>
+        <p>清除本月写一条 <code>source = cleared</code>、金额 0 的记录，而非删行。有了这条记录，物化条件「无记录」不成立，下次打开不会被默认值重新生成，用户才能真正退出预算。</p>
+      </div>
+      <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-warning"/></svg>不打断，不通知</h3>
         <p>80% 与超支只改变颜色与文案，不弹窗、不推送、不阻止继续记账。提醒只发生在用户打开 App 时。</p>
       </div>
       <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-up"/></svg>随备份迁移</h3>
-        <p>导出写入 <code>data.settings.budgets</code> 的 <code>yyyy-MM</code> 映射；导入按月份合并，同月覆盖、缺失保留，旧备份不受影响。</p>
+        <p>导出写入 <code>data.settings.budgets</code> 的 <code>yyyy-MM</code> 映射、<code>defaultBudgetCents</code> 与 <code>clearedBudgetMonths</code>；导入按月份合并，同月覆盖、缺失保留，旧备份（无这三个字段）按未设置处理。</p>
       </div>
     </div>
   </section>
 
   <div class="footer">
-    <b>提篮桥 · 月度预算视觉稿 v1.1</b>　对应 <code>docs/20261203/PRD.md</code> v1.1 · P27–P30<br>
-    预算按自然月独立存储，键为 <code>yyyy-MM</code>；颜色沿用 <code>#3B6EF6</code> 品牌蓝、<code>#E24B4A</code> 支出红、<code>#BA7517</code> 琥珀；金额使用等宽数字，深色模式取对应语义色。
+    <b>提篮桥 · 月度预算视觉稿 v1.2</b>　对应 <code>docs/20261203/PRD.md</code> v1.2 · P27–P31<br>
+    预算按自然月独立存储，键为 <code>yyyy-MM</code>；默认每月预算只生成快照、不回溯已生成月份；清除本月留下 <code>cleared</code> 标记。颜色沿用 <code>#3B6EF6</code> 品牌蓝、<code>#E24B4A</code> 支出红、<code>#BA7517</code> 琥珀；金额使用等宽数字，深色模式取对应语义色。
   </div>
 </div>
 
 <script>
-  var chips = document.querySelectorAll('.quick-chip');
+  var chips = document.querySelectorAll('.quick-chip:not(.static)');
   var amount = document.getElementById('sheet-amount');
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () {
