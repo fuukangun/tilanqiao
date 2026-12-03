@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/budget.dart';
 import '../core/constants.dart';
 import '../core/formatters.dart';
 import '../core/result.dart';
@@ -13,8 +14,28 @@ final repositoryProvider = Provider<AppRepository>((ref) {
 });
 
 /// 数据库变更信号：任何写操作后自动让依赖它的查询重新执行。
-final dbChangesProvider = ChangeNotifierProvider<DbChangeNotifier>(
-    (ref) => AppDatabase.instance.changes);
+///
+/// 不能直接把 [AppDatabase.changes] 这个进程内单例交给
+/// `ChangeNotifierProvider`：容器销毁时 Riverpod 会 dispose 它，而单例是
+/// 全局的，之后所有写入通知都会静默失效（widget 测试里第二次 pump 就会
+/// 抛 "A DbChangeNotifier was used after being disposed"）。这里转接一层，
+/// 让被 dispose 的只是每次容器自己的中继对象。
+final dbChangesProvider =
+    ChangeNotifierProvider<DbChangeRelay>((ref) => DbChangeRelay());
+
+class DbChangeRelay extends ChangeNotifier {
+  DbChangeRelay() {
+    _source.addListener(notifyListeners);
+  }
+
+  final DbChangeNotifier _source = AppDatabase.instance.changes;
+
+  @override
+  void dispose() {
+    _source.removeListener(notifyListeners);
+    super.dispose();
+  }
+}
 
 class FilterState {
   final String type;
@@ -70,6 +91,23 @@ final filterProvider = StateProvider<FilterState>((ref) => const FilterState());
 final currentMonthProvider = StateProvider<DateTime>((ref) {
   final now = DateTime.now();
   return DateTime(now.year, now.month);
+});
+
+/// 首页预算用的月份键。回前台跨月时由 [TilanqiaoApp] 更新。
+final currentMonthKeyProvider =
+    StateProvider<String>((ref) => formatMonthKey(DateTime.now()));
+
+/// 某个月的预算记录（含 `cleared` 标记），null 表示从未设置。
+final monthBudgetProvider =
+    FutureProvider.family<MonthBudget?, String>((ref, monthKey) async {
+  ref.watch(dbChangesProvider);
+  return ref.read(repositoryProvider).monthBudget(monthKey);
+});
+
+/// 设置页展示用的默认每月预算，null 表示未设置。
+final defaultBudgetProvider = FutureProvider<int?>((ref) async {
+  ref.watch(dbChangesProvider);
+  return ref.read(repositoryProvider).getDefaultBudgetCents();
 });
 
 final transactionsProvider =
@@ -217,7 +255,6 @@ class ReportData {
   final int expense;
   final int balance;
   final int prevExpense;
-  final List<double> monthlyExpense;
   final List<CategoryStat> topCategories;
 
   const ReportData({
@@ -227,7 +264,6 @@ class ReportData {
     required this.expense,
     required this.balance,
     required this.prevExpense,
-    required this.monthlyExpense,
     required this.topCategories,
   });
 
@@ -262,15 +298,6 @@ final reportProvider = FutureProvider<ReportData>((ref) async {
   final transactions = await ref.watch(transactionsProvider.future);
   final period = ref.watch(reportPeriodProvider);
 
-  final monthlyExpense = List<double>.filled(12, 0);
-  var yearExpense = 0;
-  for (final item in transactions) {
-    final date = parseIso(item.occurredAt).toLocal();
-    if (date.year != period.year || !item.isExpense) continue;
-    monthlyExpense[date.month - 1] += item.amountCents / 100;
-    yearExpense += item.amountCents;
-  }
-
   var income = 0;
   var expense = 0;
   final categoryTotals = <String, int>{};
@@ -290,8 +317,11 @@ final reportProvider = FutureProvider<ReportData>((ref) async {
   var prevExpense = 0;
   for (final item in transactions) {
     final date = parseIso(item.occurredAt).toLocal();
-    if (date.year != prev.year || date.month != prev.month || !item.isExpense)
+    if (date.year != prev.year ||
+        date.month != prev.month ||
+        !item.isExpense) {
       continue;
+    }
     prevExpense += item.amountCents;
   }
 
@@ -305,9 +335,6 @@ final reportProvider = FutureProvider<ReportData>((ref) async {
     );
   }).toList();
 
-  // 保持 yearExpense 被使用，避免分析器告警；同时供未来年度汇总扩展。
-  assert(yearExpense >= 0);
-
   return ReportData(
     year: period.year,
     month: period.month,
@@ -315,7 +342,78 @@ final reportProvider = FutureProvider<ReportData>((ref) async {
     expense: expense,
     balance: income - expense,
     prevExpense: prevExpense,
-    monthlyExpense: monthlyExpense,
     topCategories: top,
   );
+});
+
+// ---------------------------------------------------------------------------
+// 趋势时间轴（v1.5）：窗口 → 月实际 → 预算叠加，三层各自单一职责
+// ---------------------------------------------------------------------------
+
+/// 报表页唯一的时间轴来源：以选中月为右端的近 12 个月滚动窗口。
+///
+/// 是 `Provider` 而非 `FutureProvider`——窗口纯由 [reportPeriodProvider]
+/// 推导，没有 IO。**折线与柱图都必须从这里取窗口**，这是两图同月数值
+/// 不可能不一致的前提。
+final monthWindowProvider = Provider<List<String>>((ref) {
+  final period = ref.watch(reportPeriodProvider);
+  return buildMonthWindow(formatMonthKey(DateTime(period.year, period.month)));
+});
+
+/// 窗口内每月的支出合计。消费趋势与预算趋势共用，只遍历一次流水。
+///
+/// 刻意**不**依赖预算表：预算读取失败时折线仍能正常渲染。
+final expenseWindowProvider =
+    FutureProvider<List<MonthExpensePoint>>((ref) async {
+  final window = ref.watch(monthWindowProvider);
+  final windowSet = window.toSet();
+  final transactions = await ref.watch(transactionsProvider.future);
+
+  final expenseByMonth = <String, int>{};
+  for (final item in transactions) {
+    if (!item.isExpense) continue;
+    final key = monthKeyFromIso(item.occurredAt);
+    if (!windowSet.contains(key)) continue;
+    expenseByMonth[key] = (expenseByMonth[key] ?? 0) + item.amountCents;
+  }
+
+  return [
+    for (final key in window)
+      MonthExpensePoint(
+        monthKey: key,
+        year: int.parse(key.substring(0, 4)),
+        month: int.parse(key.substring(5, 7)),
+        expenseCents: expenseByMonth[key] ?? 0,
+      ),
+  ];
+});
+
+/// 预算 vs 实际：在 [expenseWindowProvider] 之上叠加预算，不重新聚合流水。
+///
+/// 仍 `watch(dbChangesProvider)`，保证改预算后柱图立即刷新；记流水由
+/// `transactionsProvider` 自身的变化驱动。
+final budgetTrendProvider =
+    FutureProvider<List<MonthBudgetPoint>>((ref) async {
+  ref.watch(dbChangesProvider);
+  final window = ref.watch(monthWindowProvider);
+  final expenses = await ref.watch(expenseWindowProvider.future);
+
+  final budgets = await ref
+      .read(repositoryProvider)
+      .monthBudgetsBetween(window.first, window.last);
+  // effectiveCents 已把 cleared 归一成 null，无需额外分支
+  final budgetByMonth = {
+    for (final b in budgets) b.monthKey: b.effectiveCents,
+  };
+
+  return [
+    for (final e in expenses)
+      MonthBudgetPoint(
+        monthKey: e.monthKey,
+        year: e.year,
+        month: e.month,
+        budgetCents: budgetByMonth[e.monthKey],
+        expenseCents: e.expenseCents,
+      ),
+  ];
 });

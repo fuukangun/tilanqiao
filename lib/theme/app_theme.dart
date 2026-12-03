@@ -67,6 +67,25 @@ class AppPalette {
   Color get inc => isDark ? const Color(0xFF3FBF7F) : AppColors.inc;
   Color get incBg => isDark ? const Color(0xFF16301F) : AppColors.incBg;
 
+  /// 接近上限（80% ～ 100%）用的琥珀。
+  Color get warn => isDark ? const Color(0xFFE0A33A) : AppColors.amber;
+  Color get warnSoft =>
+      isDark ? const Color(0xFF2E2415) : const Color(0xFFFFFBF2);
+  Color get warnLine =>
+      isDark ? const Color(0xFF4A3A1E) : const Color(0xFFF3E1BC);
+
+  /// 超支态的浅红底与描边。
+  Color get overSoft =>
+      isDark ? const Color(0xFF33201F) : const Color(0xFFFEF5F5);
+  Color get overLine =>
+      isDark ? const Color(0xFF4E2A28) : const Color(0xFFF6D2D2);
+
+  /// 趋势图：预算底柱 / 无预算柱。
+  Color get trendBudgetBg =>
+      isDark ? const Color(0xFF2A3444) : const Color(0xFFE3EAF7);
+  Color get trendNoBudget =>
+      isDark ? const Color(0xFF5A6779) : const Color(0xFFB4BECB);
+
   /// 分类图标的底色：浅色用 12% 透明，深色用 20%。
   Color tileBg(Color color) => color.withValues(alpha: isDark ? 0.22 : 0.12);
 }

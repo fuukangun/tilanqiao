@@ -93,6 +93,24 @@ String monthKeyFromIso(String iso) {
   return formatMonthKey(dt);
 }
 
+/// 报表 X 轴月份标签。
+///
+/// [dense] = true 用于 12 个标签并排的柱图（不加「月」，否则 `10月` 会挤）；
+/// false 用于只标 5 个位置的折线。
+/// 跨年时只有「首月」与「1 月」带年份（`26/1`），其余只写月份：
+/// 既消歧又不啰嗦。
+String formatAxisMonthLabel(
+  String monthKey, {
+  required bool isFirst,
+  required bool dense,
+}) {
+  final month = int.parse(monthKey.substring(5, 7));
+  if (isFirst || month == 1) {
+    return '${monthKey.substring(2, 4)}/$month';
+  }
+  return dense ? '$month' : '$month月';
+}
+
 /// 报表折线的紧凑金额：12,800 / 4,214（不带小数）
 String formatCompactCents(int cents) =>
     NumberFormat('#,##0', 'zh_CN').format((cents / 100).round());

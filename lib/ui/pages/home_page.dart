@@ -7,6 +7,9 @@ import '../../core/formatters.dart';
 import '../../data/models.dart';
 import '../../state/app_providers.dart';
 import '../../theme/app_theme.dart';
+import '../sheets/budget_sheet.dart';
+import '../widgets/app_snack.dart';
+import '../widgets/budget_card.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/transaction_row.dart';
 
@@ -38,6 +41,11 @@ class HomePage extends ConsumerWidget {
     final balance = income - expense;
     final recent = transactions.take(5).toList();
     final now = DateTime.now();
+
+    // 预算跟随「当月」，与结余卡同一个月；回前台跨月时 key 会被刷新。
+    final budgetKey = ref.watch(currentMonthKeyProvider);
+    final budgetAsync = ref.watch(monthBudgetProvider(budgetKey));
+    final budgetRecord = budgetAsync.asData?.value;
 
     CategoryRecord? findCategory(String id) {
       for (final category in categories) {
@@ -88,11 +96,17 @@ class HomePage extends ConsumerWidget {
               palette: palette,
               onTap: () => context.go('/report'),
             ),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: () => context.push('/entry'),
-              icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('记一笔'),
+            // 预算卡自带 12dp 上间距，这里不再叠加，保持 FR-28 的 12dp 收敛。
+            BudgetCard(
+              record: budgetRecord,
+              loading: budgetAsync.isLoading,
+              expenseCents: expense,
+              onTap: () => _editMonthBudget(
+                context,
+                ref,
+                budgetKey,
+                budgetRecord,
+              ),
             ),
             SectionTitle(
               '最近记录',
@@ -136,6 +150,36 @@ class HomePage extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// 打开「本月预算」弹层并落库。提示统一走 [showAppSnack]，
+/// 避免默认 SnackBar 压在底部导航浮层上。
+Future<void> _editMonthBudget(
+  BuildContext context,
+  WidgetRef ref,
+  String monthKey,
+  MonthBudget? record,
+) async {
+  final result = await showBudgetSheet(
+    context,
+    mode: BudgetSheetMode.currentMonth,
+    monthKey: monthKey,
+    // cleared 记录代表「明确不设」，弹层里不该回填成 0。
+    initialCents:
+        (record == null || record.isCleared) ? null : record.effectiveCents,
+  );
+  if (result == null) return;
+
+  final repository = ref.read(repositoryProvider);
+  if (result.cleared) {
+    await repository.clearMonthBudget(monthKey);
+    if (!context.mounted) return;
+    showAppSnack(context, '已清除本月预算');
+  } else {
+    await repository.setMonthBudget(monthKey, result.amountCents!);
+    if (!context.mounted) return;
+    showAppSnack(context, '预算已更新');
   }
 }
 

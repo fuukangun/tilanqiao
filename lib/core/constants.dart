@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 const String appName = '提篮桥';
-const String appVersion = '1.1.2';
+const String appVersion = '1.5.1';
 
 /// 发布版本日期，展示在「关于」页版本号后面。
 /// 每次出包改版本号时同步改这里。
@@ -27,7 +27,10 @@ const int privacyMaxGraceSeconds = 300;
 /// 解锁方式：pin 密码优先，biometric 指纹优先（进入解锁页即唤起系统指纹）。
 const String unlockMethodPin = 'pin';
 const String unlockMethodBiometric = 'biometric';
-const List<String> privacyUnlockMethods = [unlockMethodPin, unlockMethodBiometric];
+const List<String> privacyUnlockMethods = [
+  unlockMethodPin,
+  unlockMethodBiometric
+];
 const String privacyDefaultUnlockMethod = unlockMethodPin;
 
 const Color brandColor = Color(0xFF3B6EF6);
@@ -39,6 +42,57 @@ const Color surfaceColor = Color(0xFFF7F9FC);
 
 const String typeExpense = 'expense';
 const String typeIncome = 'income';
+
+// ---------------------------------------------------------------------------
+// 月度预算（v1.5.0）
+// ---------------------------------------------------------------------------
+
+/// 默认每月预算在 `app_meta` 中的键，值为整数分的十进制字符串。
+const String defaultBudgetMetaKey = 'default_budget_cents';
+
+/// 预算金额范围：¥0.01 ～ ¥9,999,999.99。
+const int budgetMinCents = 1;
+const int budgetMaxCents = 999999999;
+
+/// 弹层里的快捷金额：¥1,000 / ¥2,000 / ¥3,000 / ¥5,000。
+const List<int> budgetQuickCents = [100000, 200000, 300000, 500000];
+
+/// 接近上限的阈值：达到 80% 转琥珀色。
+const double budgetWarningRatio = 0.8;
+
+/// 月份键格式，定长 `yyyy-MM`，字典序与时间序一致。
+final RegExp budgetMonthKeyPattern = RegExp(r'^\d{4}-(0[1-9]|1[0-2])$');
+
+/// 月记录的三种来源。
+/// - `default`：冷启动/回前台时按默认预算物化
+/// - `manual`：用户在首页手动设置
+/// - `cleared`：用户明确「本月不设」，用于阻止默认值再次生成
+const String budgetSourceDefault = 'default';
+const String budgetSourceManual = 'manual';
+const String budgetSourceCleared = 'cleared';
+
+/// 趋势窗口长度（含右端）。
+const int trendWindowMonths = 12;
+
+// ---------------------------------------------------------------------------
+// 底部导航与提示避让（FR-26）
+// ---------------------------------------------------------------------------
+
+/// 底部导航可视高度，`_BottomBar` 的 SizedBox 与 `BottomBarInset` 共用此值。
+const double bottomBarHeight = 62;
+
+/// 提示与底部导航之间的间隙。
+const double snackGapAboveBar = 12;
+
+/// 无底部导航页面的贴底间距。
+const double snackGapDefault = 16;
+
+// ---------------------------------------------------------------------------
+// 分类选择器（FR-27）
+// ---------------------------------------------------------------------------
+
+const int categoryGridColumns = 4;
+const int categoryGridMaxRows = 2;
 
 /// 备注最大长度。
 /// 备注会拼进明细列表的标题行（「餐饮 · 备注」），太长会把分类名和时间挤掉，
@@ -209,6 +263,10 @@ IconData iconByName(String name) {
       return Icons.trending_up;
     case 'receipt':
       return Icons.receipt_long_outlined;
+    case 'shield':
+      return Icons.shield_outlined;
+    case 'phone':
+      return Icons.smartphone;
     default:
       return Icons.more_horiz;
   }

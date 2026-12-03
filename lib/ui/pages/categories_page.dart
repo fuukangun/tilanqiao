@@ -8,6 +8,7 @@ import '../../state/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/category_dialog.dart';
 import '../widgets/category_tile.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/common_widgets.dart';
 
 /// P10 分类管理：支出/收入切换、拖动排序、点击编辑、新增。
@@ -69,9 +70,7 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message);
   }
 
   @override

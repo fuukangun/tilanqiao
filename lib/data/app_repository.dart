@@ -106,6 +106,51 @@ class AppRepository {
 
   Future<void> setTheme(String value) => _db.setMeta('theme', value);
 
+  // -------------------------------------------------------------------------
+  // 月度预算
+  // -------------------------------------------------------------------------
+
+  Future<MonthBudget?> monthBudget(String monthKey) =>
+      _db.getMonthBudget(monthKey);
+
+  Future<List<MonthBudget>> allMonthBudgets() => _db.allMonthBudgets();
+
+  Future<List<MonthBudget>> monthBudgetsBetween(String from, String to) =>
+      _db.monthBudgetsBetween(from, to);
+
+  Future<void> setMonthBudget(String monthKey, int amountCents) =>
+      _db.setMonthBudget(monthKey, amountCents);
+
+  Future<void> clearMonthBudget(String monthKey) =>
+      _db.clearMonthBudget(monthKey);
+
+  Future<int?> getDefaultBudgetCents() => _db.getDefaultBudgetCents();
+
+  /// 保存默认预算，返回是否顺带生成了当月快照。
+  Future<bool> saveDefaultBudget(int? cents) => _db.saveDefaultBudget(cents);
+
+  Future<void> clearDefaultBudget() => _db.clearDefaultBudget();
+
+  Future<bool> ensureMonthBudget(String monthKey) =>
+      _db.ensureMonthBudget(monthKey);
+
+  /// 导出用的 settings 段：主题 + 预算三字段。
+  Future<Map<String, dynamic>> _settingsForBackup() async {
+    final budgets = await _db.allMonthBudgets();
+    return {
+      'theme': await getTheme(),
+      'defaultBudgetCents': await _db.getDefaultBudgetCents(),
+      'budgets': {
+        for (final b in budgets)
+          if (!b.isCleared && b.amountCents > 0) b.monthKey: b.amountCents,
+      },
+      'clearedBudgetMonths': [
+        for (final b in budgets)
+          if (b.isCleared) b.monthKey,
+      ],
+    };
+  }
+
   Future<void> clearAll() => _db.clearAll();
 
   /// 导出前预览：统计分类数、流水数、月份数与文件名、checksum（不写文件）。
@@ -118,7 +163,7 @@ class AppRepository {
         data: BackupData(
           categories: categories,
           transactions: transactions,
-          settings: {'theme': await getTheme()},
+          settings: await _settingsForBackup(),
         ),
         appVersion: appVersion,
         now: now,
@@ -145,7 +190,7 @@ class AppRepository {
       final data = BackupData(
         categories: await _db.allCategoriesForBackup(),
         transactions: await _db.allTransactionsForBackup(),
-        settings: {'theme': await getTheme()},
+        settings: await _settingsForBackup(),
       );
       final backup = buildBackupFile(
         data: data,
@@ -185,7 +230,7 @@ class AppRepository {
       final localData = BackupData(
         categories: await _db.allCategoriesForBackup(),
         transactions: await _db.allTransactionsForBackup(),
-        settings: {'theme': await getTheme()},
+        settings: await _settingsForBackup(),
       );
       final merged = mergeBackup(
         localTransactions: localData.transactions,
@@ -236,9 +281,49 @@ class AppRepository {
         transactions: result.transactions,
         categories: result.categories,
       );
+      await _applyBudgetSettings(preview.backup.data.settings);
       return AppResult.ok(result);
     } catch (e) {
       return AppResult.fail('导入失败：$e');
     }
+  }
+
+  /// 导入预算三字段。
+  ///
+  /// 旧备份（不含这三个字段）一律跳过，保留本地默认预算与所有月份状态，
+  /// 避免「导入一份没带预算的备份把本地预算清空」。
+  Future<void> _applyBudgetSettings(Map<String, dynamic> settings) async {
+    final hasAny = settings.containsKey('defaultBudgetCents') ||
+        settings.containsKey('budgets') ||
+        settings.containsKey('clearedBudgetMonths');
+    if (!hasAny) return;
+
+    final rawDefault = settings['defaultBudgetCents'];
+    final defaultCents = rawDefault is num ? rawDefault.toInt() : null;
+
+    final budgets = <String, int>{};
+    final rawBudgets = settings['budgets'];
+    if (rawBudgets is Map) {
+      for (final entry in rawBudgets.entries) {
+        final key = entry.key;
+        final value = entry.value;
+        if (key is! String || value is! num) continue;
+        budgets[key] = value.toInt();
+      }
+    }
+
+    final cleared = <String>[];
+    final rawCleared = settings['clearedBudgetMonths'];
+    if (rawCleared is List) {
+      for (final item in rawCleared) {
+        if (item is String) cleared.add(item);
+      }
+    }
+
+    await _db.applyBudgetsFromBackup(
+      defaultCents: defaultCents,
+      budgets: budgets,
+      clearedMonths: cleared,
+    );
   }
 }
