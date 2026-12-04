@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../state/app_providers.dart';
 import '../../state/privacy_providers.dart';
+import '../../state/widget_providers.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/app_dialogs.dart';
 import '../dialogs/privacy_dialogs.dart';
@@ -117,6 +118,20 @@ class SettingsPage extends ConsumerWidget {
 
   void _toast(BuildContext context, String message) {
     showAppSnack(context, message);
+  }
+
+  /// 「小组件显示金额」开关。
+  ///
+  /// 先落库再改内存值：`WidgetSync` 推快照时直接读库，顺序反了会先推一次旧值。
+  Future<void> _toggleShowAmount(
+    BuildContext context,
+    WidgetRef ref,
+    bool next,
+  ) async {
+    await ref.read(repositoryProvider).setWidgetShowAmount(next);
+    ref.read(widgetShowAmountProvider.notifier).state = next;
+    if (!context.mounted) return;
+    _toast(context, next ? '桌面将显示金额' : '桌面金额已隐藏，体型与百分比保留');
   }
 
   /// P31 默认每月预算：保存时若本月尚无记录，会在同一事务里生成当月快照，
@@ -355,6 +370,10 @@ class SettingsPage extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final privacy = ref.watch(privacyControllerProvider);
     final defaultBudgetCents = ref.watch(defaultBudgetProvider).asData?.value;
+    // 桌面小组件实例数：从原生查一次，拿不到就按 0 处理（显示「未添加」）。
+    final widgetCount =
+        ref.watch(widgetInstanceCountProvider).asData?.value ?? 0;
+    final showAmount = ref.watch(widgetShowAmountProvider);
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -473,7 +492,10 @@ class SettingsPage extends ConsumerWidget {
                   palette: palette,
                   onTap: () => _editDefaultBudget(context, ref),
                 ),
-                _PrivacySwitchItem(
+                _SwitchItem(
+                  icon: Icons.shield_outlined,
+                  label: '隐私模式',
+                  subtitle: '进入需验证 · 多任务隐藏；桌面金额单独控制',
                   value: privacy.enabled,
                   palette: palette,
                   onChanged: (next) => _togglePrivacy(context, ref, next),
@@ -507,6 +529,29 @@ class SettingsPage extends ConsumerWidget {
                   tail: '人民币 ¥',
                   palette: palette,
                   onTap: () => _showCurrency(context),
+                ),
+              ],
+            ),
+            _Group(
+              title: '桌面',
+              palette: palette,
+              items: [
+                _SetItem(
+                  icon: Icons.widgets_outlined,
+                  label: '桌面小组件 · 橘座粮仓',
+                  subtitle: '用一只橘猫记住本月预算',
+                  tail: widgetCount > 0 ? '已添加 $widgetCount 个' : '未添加',
+                  highlight: widgetCount > 0,
+                  palette: palette,
+                  onTap: () => context.push('/widget/guide'),
+                ),
+                _SwitchItem(
+                  icon: Icons.visibility_outlined,
+                  label: '小组件显示金额',
+                  subtitle: '关闭后桌面金额变为 ¥•••，百分比与体重保留',
+                  value: showAmount,
+                  palette: palette,
+                  onChanged: (next) => _toggleShowAmount(context, ref, next),
                 ),
               ],
             ),
@@ -615,12 +660,19 @@ class _Group extends StatelessWidget {
   }
 }
 
-class _PrivacySwitchItem extends StatelessWidget {
+/// 带开关的设置项。开启态整条高亮成品牌浅底，让「当前生效的选项」一眼可见。
+class _SwitchItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String subtitle;
   final bool value;
   final AppPalette palette;
   final ValueChanged<bool> onChanged;
 
-  const _PrivacySwitchItem({
+  const _SwitchItem({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
     required this.value,
     required this.palette,
     required this.onChanged,
@@ -641,7 +693,7 @@ class _PrivacySwitchItem extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.shield_outlined,
+                  icon,
                   size: 17,
                   color: value ? AppColors.brand : const Color(0xFF66738A),
                 ),
@@ -651,7 +703,7 @@ class _PrivacySwitchItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '隐私模式',
+                        label,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: value ? FontWeight.w600 : FontWeight.w400,
@@ -660,7 +712,7 @@ class _PrivacySwitchItem extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '进入需验证 · 多任务隐藏内容',
+                        subtitle,
                         style: TextStyle(
                           fontSize: 10.5,
                           color:

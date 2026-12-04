@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 桌面小组件在选择器里的名称与描述。
+         名称要短（桌面选择器一行显示），描述要说清「预算当猫粮」这个比喻，
+         否则用户看不出这只猫和记账有什么关系。 -->
+    <string name="widget_pet_label">橘座 · 本月口粮</string>
+    <string name="widget_pet_picker_desc">把本月预算当猫粮：花得越多，猫越胖；超支就撑爆</string>
+    <string name="widget_pet_desc">本月预算消耗情况</string>
+</resources>

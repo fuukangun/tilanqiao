@@ -106,6 +106,23 @@ class AppRepository {
 
   Future<void> setTheme(String value) => _db.setMeta('theme', value);
 
+  /// 首页「把橘座放到桌面」引导条是否已被用户关掉。
+  ///
+  /// 只存 `'1'`，缺省即「没关过」——不存 `'0'`，避免多一个「写了但没意义」的状态。
+  Future<bool> widgetHintDismissed() async =>
+      await _db.getMeta(petWidgetHintDismissedKey) == '1';
+
+  Future<void> dismissWidgetHint() =>
+      _db.setMeta(petWidgetHintDismissedKey, '1');
+
+  /// 桌面小组件是否展示金额。**缺省视为展示**（用 `!= '0'` 而不是 `== '1'`），
+  /// 这样老用户升级后不需要任何迁移，第一次读就是「显示」。
+  Future<bool> widgetShowAmount() async =>
+      await _db.getMeta(widgetShowAmountKey) != '0';
+
+  Future<void> setWidgetShowAmount(bool value) =>
+      _db.setMeta(widgetShowAmountKey, value ? '1' : '0');
+
   // -------------------------------------------------------------------------
   // 月度预算
   // -------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 name: tilanqiao
 description: 提篮桥 - 本地记账 App
 publish_to: none
-version: 1.5.2+9
+version: 1.6.0+10
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -37,3 +37,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/app_icon.png
+    # 桌面小组件素材。与 android/app/src/main/res/drawable-nodpi/ 同一批文件：
+    # 原生侧要 res 才能给 RemoteViews 用，App 内预览页要 assets 才能给 Image.asset 用。
+    # 两边必须同步替换，否则预览与桌面会长得不一样。
+    - assets/pet/

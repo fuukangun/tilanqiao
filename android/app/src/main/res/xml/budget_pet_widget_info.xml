@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小组件元数据。
+     只声明**一个** Provider：2×2 与 4×2 由 PetRenderer 按运行时可用宽度选布局，
+     避免桌面选择器里出现两个几乎一样的条目让用户选错。
+
+     updatePeriodMillis=0：完全关闭系统周期刷新。系统最小粒度 30 分钟，
+     对「预算消耗」这个场景既慢又耗电，数据新鲜度靠 App 主动推送 + 点击刷新。
+
+     预览图必须两套都给：
+     - previewLayout（API 31+）指向**静态**布局 widget_pet_preview。
+       不能直接指向 widget_pet_compact / widget_pet_wide——那两个是运行时布局，
+       猫图与文案都靠 PetRenderer 填，系统静态渲染只会得到一张空米色卡。
+     - previewImage（API 11+）是一张 528×528 的 PNG，给 Android 11 及以下兜底。
+       只配 previewLayout 的话，低版本系统读不到，只能画应用图标。 -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_pet_picker_desc"
+    android:initialLayout="@layout/widget_pet_compact"
+    android:minHeight="110dp"
+    android:minResizeHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="110dp"
+    android:previewImage="@drawable/widget_pet_preview"
+    android:previewLayout="@layout/widget_pet_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

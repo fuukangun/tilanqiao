@@ -17,6 +17,8 @@ import '../ui/pages/settings_page.dart';
 import '../ui/pages/transaction_detail_page.dart';
 import '../ui/pages/transactions_page.dart';
 import '../ui/pages/unlock_page.dart';
+import '../ui/pages/widget_guide_page.dart';
+import '../ui/pages/widget_preview_page.dart';
 import '../ui/widgets/app_shell.dart';
 import '../ui/widgets/privacy_cover_reveal.dart';
 
@@ -111,6 +113,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/export', builder: (context, state) => const ExportPage()),
       GoRoute(path: '/import', builder: (context, state) => const ImportPage()),
       GoRoute(path: '/about', builder: (context, state) => const AboutPage()),
+      // 桌面小组件：引导页与预览页都是全屏二级页，不保留底部导航。
+      GoRoute(
+        path: '/widget/guide',
+        builder: (context, state) => const WidgetGuidePage(),
+      ),
+      GoRoute(
+        path: '/widget/preview',
+        builder: (context, state) => const WidgetPreviewPage(),
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
       backgroundColor: AppPalette.of(context).bg,

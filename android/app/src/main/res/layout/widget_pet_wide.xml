@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4×2 宽版布局：左猫右信息。
+     信息列顺序与视觉稿一致：标题 → 体重(主) + 已用百分比(次) → 进度条 → 主文案 → 副文案。
+     注意这里主数字是**体重**（6.2kg），百分比是配角；2×2 正好相反。
+     这一点由 PetRenderer 分别绑定，两个布局用不同 id，避免互相踩。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pet_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true"
+    android:foreground="?android:attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp">
+
+        <ImageView
+            android:id="@+id/pet_image"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:contentDescription="@string/widget_pet_desc"
+            android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/pet_title"
+                style="@style/WidgetPetTitle" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/pet_weight_big"
+                    style="@style/WidgetPetWeightBig" />
+
+                <TextView
+                    android:id="@+id/pet_percent_small"
+                    style="@style/WidgetPetPercentSmall"
+                    android:layout_marginStart="7dp" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/pet_bar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:layout_marginTop="7dp"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_bar" />
+
+            <TextView
+                android:id="@+id/pet_primary"
+                style="@style/WidgetPetPrimary"
+                android:layout_marginTop="7dp" />
+
+            <!-- 副文案行：金额隐藏时，锁贴在「还剩 ¥•••」前面 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/pet_lock"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="@string/widget_pet_desc"
+                    android:src="@drawable/ic_widget_lock"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/pet_secondary"
+                    style="@style/WidgetPetSecondary"
+                    android:layout_width="0dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
