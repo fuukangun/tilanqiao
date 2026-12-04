@@ -30,6 +30,27 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- 桌面小组件「橘座 · 本月口粮」。
+             由系统进程投递 APPWIDGET_UPDATE，exported 取 false 即可（官方示例同）；
+             若某些 ROM 上出现「添加后不刷新」，改为 true 并记录到技术方案 §9。 -->
+        <receiver
+            android:name=".widget.BudgetPetWidget"
+            android:exported="false"
+            android:label="@string/widget_pet_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/budget_pet_widget_info" />
+        </receiver>
+
+        <!-- 每日 00:05 的跨月兜底：用户整月不开 App 时，桌面不能停在上个月的死猫上。
+             只做「重渲染」，不读数据库，零权限。 -->
+        <receiver
+            android:name=".widget.MonthTickReceiver"
+            android:exported="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2×2 紧凑布局。
+     猫图用 layout_weight 吃掉剩余高度，而不是写死 dp —— 各家 Launcher 的 2×2 实际
+     尺寸从 110dp 到 176dp 不等，写死会在小尺寸溢出、大尺寸留白。
+     clipToOutline 让 selectableItemBackground 的水波纹被 20dp 圆角裁住。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pet_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:paddingStart="10dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <!-- 猫：剩余空间全给它，scaleType=fitCenter 保证不裁切、不变形 -->
+        <ImageView
+            android:id="@+id/pet_image"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="40dp"
+            android:contentDescription="@string/widget_pet_desc"
+            android:scaleType="fitCenter" />
+
+        <!-- 百分比 + 体重 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/pet_percent"
+                style="@style/WidgetPetPercent" />
+
+            <TextView
+                android:id="@+id/pet_weight"
+                style="@style/WidgetPetWeight"
+                android:layout_marginStart="5dp" />
+        </LinearLayout>
+
+        <!-- 金额行：前缀（还剩/只剩/超支）与数字分成两个 TextView。
+             RemoteViews 里做不了 Spannable 的透明度分段，拆开更稳。 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/pet_amount_tag"
+                style="@style/WidgetPetAmountTag"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/pet_amount"
+                style="@style/WidgetPetAmount"
+                android:layout_marginStart="3dp" />
+
+            <!-- 金额隐藏标记：贴在金额后面，语义是「这个数字被藏了」 -->
+            <ImageView
+                android:id="@+id/pet_lock"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@string/widget_pet_desc"
+                android:src="@drawable/ic_widget_lock"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

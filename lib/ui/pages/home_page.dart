@@ -6,6 +6,7 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../data/models.dart';
 import '../../state/app_providers.dart';
+import '../../state/widget_providers.dart';
 import '../../theme/app_theme.dart';
 import '../sheets/budget_sheet.dart';
 import '../widgets/app_snack.dart';
@@ -108,6 +109,8 @@ class HomePage extends ConsumerWidget {
                 budgetRecord,
               ),
             ),
+            // 一次性引导条：只在「没关过」且「桌面还没有小组件」时出现。
+            if (_shouldShowWidgetHint(ref)) _WidgetHintBar(ref: ref),
             SectionTitle(
               '最近记录',
               trailingWidget: TextButton(
@@ -147,6 +150,85 @@ class HomePage extends ConsumerWidget {
                   onTap: () => context.push('/transaction/${item.id}'),
                 ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 引导条的显示条件。抽成函数是为了让 build 里那行 `if` 保持一行、读起来不费劲。
+///
+/// 两个 provider 都是异步的：加载中一律不显示，避免「先闪一下再消失」。
+bool _shouldShowWidgetHint(WidgetRef ref) {
+  final dismissed = ref.watch(widgetHintDismissedProvider).asData?.value;
+  if (dismissed == null || dismissed) return false;
+  final count = ref.watch(widgetInstanceCountProvider).asData?.value;
+  return count == 0;
+}
+
+/// 首页一次性提示条「把橘座放到桌面」。
+///
+/// 关掉后写 `pet_widget_hint_dismissed = 1`，重启不再出现；
+/// 点击进入 P36 引导页，而不是直接弹系统添加框——先让用户看懂这是什么。
+class _WidgetHintBar extends StatelessWidget {
+  final WidgetRef ref;
+
+  const _WidgetHintBar({required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Material(
+        color: palette.brandSoft,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          onTap: () => context.push('/widget/guide'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+            child: Row(
+              children: [
+                Icon(Icons.widgets_outlined, size: 18, color: palette.brand),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '把橘座放到桌面',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: palette.brand,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '预算当口粮，花超了它会撑爆',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: palette.brand.withValues(alpha: 0.72),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 16,
+                  color: palette.muted,
+                  tooltip: '不再提示',
+                  onPressed: () async {
+                    await ref.read(repositoryProvider).dismissWidgetHint();
+                    ref.invalidate(widgetHintDismissedProvider);
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== 桌面小组件色板（深色） =====
+         同名覆盖 values/colors.xml。系统切换深浅色时 Launcher 会重新请求
+         RemoteViews，onUpdate 随之触发，不需要额外监听。 -->
+    <color name="widget_bg">#1C2129</color>
+    <color name="widget_line">#2A323D</color>
+    <color name="widget_ink">#DCE3EC</color>
+    <color name="widget_strong">#E9EDF4</color>
+    <color name="widget_muted">#7E8A9B</color>
+    <color name="widget_track">#2C3542</color>
+    <!-- 深色下品牌色需要提亮，否则在 #1C2129 上对比不足 -->
+    <color name="widget_brand">#7C9BFF</color>
+    <color name="widget_amber">#E0A23C</color>
+    <color name="widget_exp">#F26564</color>
+</resources>

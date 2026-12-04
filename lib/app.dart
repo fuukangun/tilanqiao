@@ -7,6 +7,8 @@ import 'core/formatters.dart';
 import 'router/app_router.dart';
 import 'state/app_providers.dart';
 import 'state/privacy_providers.dart';
+import 'state/widget_providers.dart';
+import 'state/widget_sync.dart';
 import 'theme/app_theme.dart';
 import 'ui/widgets/undo_toast.dart';
 
@@ -64,6 +66,10 @@ class _TilanqiaoAppState extends ConsumerState<TilanqiaoApp>
   @override
   Widget build(BuildContext context) {
     ref.watch(themeBootstrapProvider);
+    // 挂载桌面小组件的快照推送：监听数据变更、金额开关与跨月，
+    // 冷启动时立刻推一次。没有小组件实例时它什么也不做。
+    ref.watch(widgetSettingsBootstrapProvider);
+    ref.watch(widgetSyncProvider);
     final themeMode = ref.watch(themeModeProvider);
     final router = ref.watch(routerProvider);
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants.dart';
 import '../../data/models.dart';
 import '../../theme/app_theme.dart';
+import 'category_icon.dart';
 
 /// 分类图标：12px 圆角方块 + 分类色图标，对应视觉稿 .tile。
 class CategoryTile extends StatelessWidget {
@@ -23,7 +24,6 @@ class CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final color = colorByHex(category?.color ?? '#888780', palette.muted);
-    final icon = iconByName(category?.icon ?? 'dots');
 
     return AnimatedScale(
       scale: selected ? 1.08 : 1,
@@ -37,7 +37,11 @@ class CategoryTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           border: selected ? Border.all(color: color, width: 2) : null,
         ),
-        child: Icon(icon, size: size * 0.52, color: color),
+        child: CategoryIcon(
+          category?.icon ?? 'dots',
+          size: size * 0.52,
+          color: color,
+        ),
       ),
     );
   }

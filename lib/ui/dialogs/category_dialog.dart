@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants.dart';
 import '../../data/models.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/category_icon.dart';
 
 class CategoryDialogResult {
   final CategoryRecord? save;
@@ -31,6 +32,9 @@ const List<String> _iconOptions = [
   'receipt',
   'shield',
   'phone',
+  'redpacket',
+  'coffee',
+  'cashback',
   'dots',
 ];
 
@@ -469,7 +473,7 @@ class _IconOption extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.tileSmall),
           border: selected ? Border.all(color: color, width: 2) : null,
         ),
-        child: Icon(iconByName(icon), size: 17, color: color),
+        child: CategoryIcon(icon, size: 17, color: color),
       ),
     );
   }

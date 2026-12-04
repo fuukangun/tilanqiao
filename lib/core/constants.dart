@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 const String appName = '提篮桥';
-const String appVersion = '1.5.2';
+const String appVersion = '1.6.0';
 
 /// 发布版本日期，展示在「关于」页版本号后面。
 /// 每次出包改版本号时同步改这里。
-const String releaseDate = '2026-12-03';
+const String releaseDate = '2026-12-04';
 const String backupFormat = 'tilanqiao-backup';
 const int backupSchemaVersion = 1;
 const String currencyCode = 'CNY';
@@ -73,6 +73,46 @@ const String budgetSourceCleared = 'cleared';
 
 /// 趋势窗口长度（含右端）。
 const int trendWindowMonths = 12;
+
+// ---------------------------------------------------------------------------
+// 桌面小组件「橘座粮仓」（v1.6.0）
+// ---------------------------------------------------------------------------
+
+/// 宠物阶段阈值，左开右闭，步长 25%，共 5 档（0 单独成档）。
+///
+/// 与 [budgetWarningRatio]（80%）**解耦**：档位只管体型；
+/// 颜色与「还剩/只剩」的用词按 80% 切换，与 App 内预算卡三态口径一致。
+const List<double> petStageThresholds = [0.25, 0.50, 0.75, 1.00];
+
+/// 小组件的原生通道名与快照存储文件名。
+const String widgetChannelName = 'com.tilanqiao.tilanqiao/widget';
+const String widgetPrefsName = 'pet_widget_prefs';
+
+/// 快照 schema 版本。原生读到的版本不匹配时视为无快照，渲染骨架。
+///
+/// v2：`privacyHidden` 改名为 `amountHidden` —— 金额是否隐藏不再由隐私模式驱动，
+/// 而是「桌面」分组里的独立开关。字段语义变了，必须升版本让旧快照失效，
+/// 否则原生会把「隐私态隐藏」误读成「用户要求显示」。
+const int widgetSchemaVersion = 2;
+
+/// 体重映射区间：4.0kg ～ 8.5kg。
+const int petMinWeightGrams = 4000;
+const int petMaxWeightGrams = 8500;
+
+/// 2×2 与 4×2 的判定阈值：实测可用宽度 < 180dp 走紧凑布局。
+const double widgetCompactMaxWidthDp = 180;
+
+/// 当月首次撑爆提示的去重键，值为 `yyyy-MM`。
+const String petBurstNotifiedMonthKey = 'pet_burst_notified_month';
+
+/// 首页「把橘座放到桌面」引导条的关闭键。
+const String petWidgetHintDismissedKey = 'pet_widget_hint_dismissed';
+
+/// 桌面小组件是否展示金额，`'1'` 展示 / `'0'` 隐藏。缺省视为展示。
+///
+/// **与隐私模式完全解耦**：隐私模式管的是 App 内要不要解锁，
+/// 桌面露不露金额是另一回事，由用户在「桌面」分组单独决定。
+const String widgetShowAmountKey = 'widget_show_amount';
 
 // ---------------------------------------------------------------------------
 // 底部导航与提示避让（FR-26）
@@ -267,6 +307,19 @@ IconData iconByName(String name) {
       return Icons.shield_outlined;
     case 'phone':
       return Icons.smartphone;
+    // 红包 / 咖啡豆 / 返现三枚见 FR-41。
+    // 注意：红包与咖啡豆在界面上**不走这里**——Material 没有对应图形，
+    // 实际由 CategoryIcon 自绘（lib/ui/widgets/category_icon.dart）。
+    // 下面两条只是兜底映射，供任何直接用 IconData 的路径使用；
+    // 别拿 redeem / card_giftcard 顶红包，那两个是「盒子 + 蝴蝶结」，
+    // 和上面的 gift 缩到 24dp 后几乎分不出来。
+    case 'redpacket':
+      return Icons.markunread;
+    case 'coffee':
+      return Icons.coffee;
+    // 返现：双向箭头 + 货币符号，语义是「钱回来了」。
+    case 'cashback':
+      return Icons.currency_exchange;
     default:
       return Icons.more_horiz;
   }

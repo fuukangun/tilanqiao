@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提篮桥 · 月度预算视觉稿 v1.6</title>
+<title>提篮桥 · 月度预算视觉稿 v1.7</title>
 <style>
 :root{
   --bg:#F4F6FA; --card:#FFFFFF; --ink:#18212F; --muted:#8792A2; --line:#E8ECF2;
@@ -304,9 +304,9 @@ table.matrix td b{font-weight:600}
 <div class="page">
   <header class="hero">
     <div>
-      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.6</p>
+      <p class="eyebrow">提篮桥 · 月度预算视觉稿 v1.7</p>
       <h1>给每个月一条看得见的线</h1>
-      <p class="lead">对应 PRD v1.6 的 P27–P32 与三项体验优化、两项报表结构优化。默认每月预算负责「生成」，当月快照负责「记住」：冷启动或回前台时，若当月无记录且有默认值，自动生成一条 <code>yyyy-MM</code> 快照；之后修改默认不会回溯已生成的月份。清除本月会留下「明确不设」标记，避免下次打开又被默认值生成。报表页把 12 个月的预算与实际并排画出来，让「守住没有」变成一眼可读的趋势。v1.4 另修三处：消息提示不再压住底部导航、分类过多时只占两行可滑动、首页去掉重复的「记一笔」。v1.5 统一报表时间轴：「消费趋势」不再按年份 1–12 月，改为与预算趋势相同的近 12 个月滚动；「分类支出 Top5」上移到趋势图之前。v1.6 把月份写进标题（如「2026-12 分类支出 Top5」），并说明该区块只跟上方月份切换、不随折线点击变化；分类图标库补充保险（盾牌）与话费（手机）两枚，仅扩图标、不新增预设分类。</p>
+      <p class="lead">对应 PRD v1.7 的 P27–P32 与三项体验优化、两项报表结构优化。默认每月预算负责「生成」，当月快照负责「记住」：冷启动或回前台时，若当月无记录且有默认值，自动生成一条 <code>yyyy-MM</code> 快照；之后修改默认不会回溯已生成的月份。清除本月会留下「明确不设」标记，避免下次打开又被默认值生成。报表页把 12 个月的预算与实际并排画出来，让「守住没有」变成一眼可读的趋势。v1.4 另修三处：消息提示不再压住底部导航、分类过多时只占两行可滑动、首页去掉重复的「记一笔」。v1.5 统一报表时间轴：「消费趋势」不再按年份 1–12 月，改为与预算趋势相同的近 12 个月滚动；「分类支出 Top5」上移到趋势图之前。v1.6 把月份写进标题（如「2026-12 分类支出 Top5」），并说明该区块只跟上方月份切换、不随折线点击变化；分类图标库补充保险（盾牌）与话费（手机）两枚，仅扩图标、不新增预设分类。v1.7 再补红包、咖啡豆、返现三枚，选择器增至 20 枚，同样只扩图标。</p>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--brand)"></i>品牌蓝 · 正常</span>
@@ -333,6 +333,7 @@ table.matrix td b{font-weight:600}
     <span class="flow-step"><b>v1.4</b> 体验优化与修复</span>
     <span class="flow-step"><b>v1.5</b> 报表时间轴统一</span>
     <span class="flow-step"><b>v1.6</b> 标题带年月 · 图标补充</span>
+    <span class="flow-step"><b>v1.7</b> 图标再补三枚</span>
     <span class="flow-arrow">›</span>
     <span class="flow-step">提示避让底部导航</span><span class="flow-arrow">›</span>
     <span class="flow-step">分类只占两行可滑动</span><span class="flow-arrow">›</span>
@@ -1323,7 +1324,7 @@ table.matrix td b{font-weight:600}
       </div>
       <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-target"/></svg>图标够用，分类不增</h3>
-        <p>分类图标库补两枚：保险用盾牌、话费用手机，选择器由 15 枚增至 17 枚，仍在三行内。预设分类一条不加，升级后分类列表与升级前完全一致，只是新建分类时多了两个语义贴切的选择。</p>
+        <p>分类图标库先后补了五枚：保险用盾牌、话费用手机、返现用环形箭头加货币符号，这三枚取自 Material；红包与咖啡豆 Material 里没有对应图形（只能拿信封、咖啡杯近似，读起来都不对），改为按 24×24 网格自绘——红包是窄长的封 + 下弯封口 + 圆印，咖啡豆是倾斜的豆形 + S 形褶皱。选择器由 15 枚增至 20 枚，占四行，弹窗内容可滚动。预设分类一条不加，升级后分类列表与升级前完全一致，只是新建分类时多了五个语义贴切的选择。</p><p>这两枚来回改了好几轮，结论是：<b>20dp 下的图标只能承载「轮廓 + 至多一条内部线」</b>。红包第一版画成方盒，缩下去像购物袋；试过实心色块加挖空线条，挖空线在 20dp 直接消失，整枚糊成一坨。分类图标的价值全在「扫一眼就分得清」，形状对了才有意义。</p>
       </div>
       <div class="rule">
         <h3><svg class="ico sm" style="color:var(--brand)"><use href="#i-warning"/></svg>不打断，不通知</h3>
@@ -1337,7 +1338,7 @@ table.matrix td b{font-weight:600}
   </section>
 
   <div class="footer">
-    <b>提篮桥 · 月度预算视觉稿 v1.6</b>　对应 <code>docs/20261203/PRD.md</code> v1.6 · P27–P32 + P01/P02/P03/P06/P07/P09 修改 · 目标版本 v1.5.1<br>
+    <b>提篮桥 · 月度预算视觉稿 v1.7</b>　对应 <code>docs/20261203/PRD.md</code> v1.7 · P27–P32 + P01/P02/P03/P06/P07/P09 修改 · 目标版本 v1.6.0<br>
     预算按自然月独立存储，键为 <code>yyyy-MM</code>；默认每月预算只生成快照、不回溯已生成月份；清除本月留下 <code>cleared</code> 标记；报表趋势为近 12 个月滚动窗口的只读派生数据。颜色沿用 <code>#3B6EF6</code> 品牌蓝、<code>#E24B4A</code> 支出红、<code>#BA7517</code> 琥珀；趋势另用 <code>#E3EAF7</code> 预算底柱、<code>#B4BECB</code> 无预算柱；金额使用等宽数字，深色模式取对应语义色。
   </div>
 </div>

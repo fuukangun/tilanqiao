@@ -2,4 +2,26 @@
 <resources>
     <!-- 图标底色：品牌蓝。自适应图标背景层与旧版方形图标共用同一色值 -->
     <color name="ic_launcher_background">#3B6EF6</color>
+
+    <!-- ===== 桌面小组件色板（浅色） =====
+         必须与 lib/theme/app_theme.dart 的 AppColors 同值，避免 App 内与桌面两套色。
+         布局与代码只引用这些语义名，深色由 values-night/colors.xml 覆盖同名值。 -->
+    <!-- 卡片底：暖白，与 App 内预算卡的奶油色同族 -->
+    <color name="widget_bg">#FFFBF4</color>
+    <!-- 卡片描边 -->
+    <color name="widget_line">#F1E6D6</color>
+    <!-- 正文墨色：2×2 金额、4×2 主文案 -->
+    <color name="widget_ink">#2F3947</color>
+    <!-- 强调墨色：4×2 体重主数字（比正文更深一档） -->
+    <color name="widget_strong">#18212F</color>
+    <!-- 次要文字：4×2 标题 / 百分比 / 副文案，以及 2×2 未设置态 -->
+    <color name="widget_muted">#A3ACB9</color>
+    <!-- 进度条轨道 -->
+    <color name="widget_track">#EFE5D5</color>
+    <!-- 品牌蓝：常规态强调色 -->
+    <color name="widget_brand">#3B6EF6</color>
+    <!-- 琥珀：已用 ≥ 80%（与 App 内 budgetWarningRatio 同口径） -->
+    <color name="widget_amber">#BA7517</color>
+    <!-- 支出红：撑爆态 -->
+    <color name="widget_exp">#E24B4A</color>
 </resources>

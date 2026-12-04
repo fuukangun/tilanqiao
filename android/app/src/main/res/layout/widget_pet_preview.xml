@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小组件预览布局（android:previewLayout）。
+     桌面选择器与「添加至桌面」确认弹窗里显示的就是这一张。
+
+     与 widget_pet_compact 结构一致，但**所有值都写死在 XML 里**：
+     运行时布局靠 PetRenderer 逐项 setText / setImageViewResource，
+     系统静态渲染时没人填，只会得到一张空米色卡。
+
+     取值对应「已用 38%」这一档，是正常消耗的代表值：
+     猫用 pet_stage_2，百分比用品牌蓝，金额用墨色。
+     系统只在 Android 12+ 读 previewLayout，更低版本走 previewImage。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true"
+    android:paddingStart="10dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="40dp"
+            android:contentDescription="@string/widget_pet_desc"
+            android:scaleType="fitCenter"
+            android:src="@drawable/pet_stage_2" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/WidgetPetPercent"
+                android:text="38%"
+                android:textColor="@color/widget_brand" />
+
+            <!-- 间隔点：视觉稿的 2×2 是「38% · 5.7kg」，
+                 widget_pet_compact 漏了这个点，这里先按视觉稿画。 -->
+            <TextView
+                style="@style/WidgetPetWeight"
+                android:layout_marginStart="5dp"
+                android:text="·" />
+
+            <TextView
+                style="@style/WidgetPetWeight"
+                android:layout_marginStart="3dp"
+                android:text="5.7kg" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/WidgetPetAmountTag"
+                android:text="还剩" />
+
+            <TextView
+                style="@style/WidgetPetAmount"
+                android:layout_marginStart="3dp"
+                android:text="¥1,842" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
